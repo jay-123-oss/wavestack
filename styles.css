@@ -658,6 +658,69 @@ body {
   color: var(--ink);
 }
 
+/* ============ TESTING SUITE TABS & BADGES ============ */
+.test-tab {
+  padding: 9px 16px;
+  border-radius: 9999px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #4B5563;
+  background: #FFFFFF;
+  border: 1px solid var(--border);
+  transition: all 0.2s ease;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.test-tab:hover {
+  border-color: #9CA3AF;
+  color: var(--ink);
+}
+
+.test-tab.is-active {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--lime);
+}
+
+.test-run-card {
+  background: #FFFFFF;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 22px;
+  box-shadow: var(--shadow-soft);
+  transition: transform 0.22s ease, border-color 0.22s ease;
+}
+
+.test-run-card:hover {
+  transform: translateY(-2px);
+}
+
+.test-run-card.is-winner {
+  border-color: var(--lime-strong);
+  box-shadow: 0 14px 32px -18px rgba(91, 192, 24, 0.35);
+  background: linear-gradient(180deg, #FBFFF2 0%, #FFFFFF 45%);
+}
+
+.test-check-pill {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #FFFFFF;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 11px 14px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.75rem;
+  color: var(--ink);
+  transition: border-color 0.18s ease, background-color 0.18s ease;
+}
+
+.test-check-pill:hover {
+  border-color: var(--lime-strong);
+  background: #F9FBF5;
+}
+
 /* Scroll Reveal */
 .reveal {
   opacity: 0;

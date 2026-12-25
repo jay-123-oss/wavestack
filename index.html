@@ -118,6 +118,7 @@
           <a href="#use-cases" class="px-4 py-2.5 rounded-2xl hover:bg-[#F3F4F6] text-sm font-medium text-[#374151]">Use Cases</a>
           <a href="#compare" class="px-4 py-2.5 rounded-2xl hover:bg-[#F3F4F6] text-sm font-medium text-[#374151]">Compare</a>
           <a href="#status" class="px-4 py-2.5 rounded-2xl hover:bg-[#F3F4F6] text-sm font-medium text-[#374151]">Status</a>
+          <a href="#testing" class="px-4 py-2.5 rounded-2xl hover:bg-[#F3F4F6] text-sm font-medium text-[#374151]">Testing</a>
           <a href="#architecture" class="px-4 py-2.5 rounded-2xl hover:bg-[#F3F4F6] text-sm font-medium text-[#374151]">Architecture</a>
           <a href="#roadmap" class="px-4 py-2.5 rounded-2xl hover:bg-[#F3F4F6] text-sm font-medium text-[#374151]">Roadmap</a>
           <a href="#faq" class="px-4 py-2.5 rounded-2xl hover:bg-[#F3F4F6] text-sm font-medium text-[#374151]">FAQ</a>
@@ -139,6 +140,7 @@
       <a href="#engine" data-section="engine" class="nav-link is-active" aria-current="true">Engine</a>
       <a href="#use-cases" data-section="use-cases" class="nav-link">Use Cases</a>
       <a href="#compare" data-section="compare" class="nav-link">Compare</a>
+      <a href="#testing" data-section="testing" class="nav-link">Testing</a>
       <a href="#roadmap" data-section="roadmap" class="nav-link">Roadmap</a>
       <a href="#status" data-section="status" class="nav-link">Status</a>
     </div>
@@ -713,13 +715,340 @@
               Benchmark Testbed &amp; Reproducibility
             </div>
             <p class="text-sm text-[#374151] leading-relaxed">
-              Verified on <strong class="text-[#0F171A]">QNX SDP 8.0 (SCHED_FIFO)</strong> with Rust <code class="font-mono text-xs text-[#0F171A]">#![no_std]</code> release build. Full hardware board/CPU clock, p99/max jitter histogram, and sample size (<code class="font-mono text-xs text-[#0F171A]">N</code>) logs are published with the SDK evaluation bundle.
+              Verified on <strong class="text-[#0F171A]">QNX SDP 8.0 (SCHED_FIFO)</strong> with Rust <code class="font-mono text-xs text-[#0F171A]">#![no_std]</code> release build and <strong class="text-[#0F171A]">PX4 .ulg replay on Windows 11</strong> (<code class="font-mono text-xs text-[#0F171A]">--strict-zero-heap</code>). Full test matrix and logs are listed in the Testing section below.
             </p>
           </div>
           <div class="flex flex-wrap gap-2 shrink-0">
             <span class="rounded-full bg-[#F3F4F6] border border-[#E5E7EB] px-3 py-1 font-mono text-[0.7rem] font-semibold text-[#0F171A]">Target: QNX 8.0</span>
             <span class="rounded-full bg-[#F3F4F6] border border-[#E5E7EB] px-3 py-1 font-mono text-[0.7rem] font-semibold text-[#0F171A]">p50: ~0.807 µs</span>
-            <a href="#sdk" class="hl-lime px-3 py-1 text-[0.7rem] hover:opacity-90">Request Full Log ↗</a>
+            <a href="#testing" class="hl-lime px-3 py-1 text-[0.7rem] hover:opacity-90">View All Tests ↓</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================== 4A. TESTING & VERIFICATION SUITE ======================== -->
+    <section id="testing" class="py-16 sm:py-20 bg-[#EAECEF]/60 border-t border-[#E5E7EB] scroll-mt-10">
+      <div class="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8">
+
+        <!-- Section Header -->
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-5 mb-8 reveal">
+          <div>
+            <span class="section-kicker mb-3.5">
+              <span class="h-2 w-2 rounded-full bg-[#5BC018] pulse-lime"></span>
+              Testing &amp; Verification Suite
+            </span>
+            <h2 class="font-display text-3xl sm:text-4xl lg:text-[2.65rem] font-semibold tracking-tight leading-[1.08] text-[#0F171A]">
+              Every test we ran. <span class="font-light text-[#6B7280]">Zero hidden failures.</span>
+            </h2>
+          </div>
+          <p class="accent-callout px-4 py-3 max-w-[430px] text-xs sm:text-sm text-[#5A6572] leading-relaxed">
+            <strong class="text-[#0F171A]">Transparent log:</strong> Tests run in the latest session are marked <span class="hl-lime">VERIFIED</span>; existing repo suites not re-run due to uncached optional deps are explicitly noted.
+          </p>
+        </div>
+
+        <!-- 4 Top KPI Pills (5-Second Scan) -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8 reveal">
+          <div class="bento-card p-5">
+            <div class="font-display font-bold text-2xl sm:text-3xl text-[#0F171A] tabular-nums">131</div>
+            <div class="text-xs font-medium text-[#5A6572] mt-1">Total Automated Rust Tests</div>
+            <div class="font-mono text-[0.68rem] text-[#3E8E0B] font-semibold mt-2">8 watchdog · 105 integ · 18 unit</div>
+          </div>
+          <div class="bento-card p-5">
+            <div class="font-display font-bold text-2xl sm:text-3xl text-[#0F171A] tabular-nums">14,997</div>
+            <div class="text-xs font-medium text-[#5A6572] mt-1">PX4 .ulg Replay Ticks / Run</div>
+            <div class="font-mono text-[0.68rem] text-[#3E8E0B] font-semibold mt-2">3 full runs @ 1,000 Hz</div>
+          </div>
+          <div class="bento-card-lime p-5">
+            <div class="font-display font-bold text-2xl sm:text-3xl text-[#0F171A] tabular-nums">2.80 µs</div>
+            <div class="text-xs font-semibold text-[#23320D] mt-1">Run 3 Replay Latency (p50)</div>
+            <div class="font-mono text-[0.68rem] text-[#23320D] font-bold mt-2">p99: 5.80 µs · 0 missed</div>
+          </div>
+          <div class="bento-card p-5 bg-[#0F171A] border-[#1F2933] text-white">
+            <div class="font-display font-bold text-2xl sm:text-3xl text-[#C4F15B] tabular-nums">0 B Heap</div>
+            <div class="text-xs text-[#CBD5E1] mt-1">--strict-zero-heap Enforced</div>
+            <div class="font-mono text-[0.68rem] text-[#C4F15B] font-semibold mt-2">0 NaN / Inf · 0 false failsafes</div>
+          </div>
+        </div>
+
+        <!-- Category Tab Switcher -->
+        <div class="flex items-center gap-2 overflow-x-auto pb-2 mb-6 reveal" role="tablist" aria-label="Testing categories">
+          <button type="button" role="tab" aria-selected="true" data-test-tab="replay" class="test-tab is-active">
+            A. Session Runs &amp; Watchdog (8/8)
+          </button>
+          <button type="button" role="tab" aria-selected="false" data-test-tab="integration" class="test-tab">
+            B. Integration Suite (22 files · 105)
+          </button>
+          <button type="button" role="tab" aria-selected="false" data-test-tab="unit" class="test-tab">
+            C &amp; D. Unit, C Smoke &amp; Scripts
+          </button>
+          <button type="button" role="tab" aria-selected="false" data-test-tab="reports" class="test-tab">
+            E. Saved Repo Reports (10)
+          </button>
+        </div>
+
+        <!-- PANEL A: Session PX4 Replay Runs + Watchdog 8/8 -->
+        <div data-test-panel="replay" class="space-y-6">
+          <div class="bento-card p-5 sm:p-7">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+              <div>
+                <h3 class="font-display text-xl font-semibold text-[#0F171A]">
+                  PX4 <code class="font-mono text-base bg-[#F3F4F6] px-2 py-0.5 rounded-lg">.ulg</code> → CSV Replay &amp; Benchmark Harness
+                </h3>
+                <p class="text-xs sm:text-sm text-[#5A6572] mt-1">
+                  Path: <code class="font-mono text-xs text-[#0F171A]">tests/px4_dataset_test/</code> · 3 full runs · <span class="hl-dark">14,997 ticks @ 1,000 Hz</span> · Windows 11 · <code class="font-mono text-xs text-[#0F171A]">--strict-zero-heap</code>
+                </p>
+              </div>
+              <div class="flex flex-wrap gap-2 shrink-0">
+                <span class="rounded-full bg-[#F3F4F6] border border-[#E5E7EB] px-3 py-1 font-mono text-[0.7rem] text-[#0F171A] font-semibold">BENCHMARK_REPORT.md</span>
+                <span class="rounded-full bg-[#F3F4F6] border border-[#E5E7EB] px-3 py-1 font-mono text-[0.7rem] text-[#0F171A] font-semibold">px4_vs_wavestack.png</span>
+              </div>
+            </div>
+
+            <!-- 3-Run Progression Cards -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+              <!-- Run 1 -->
+              <div class="test-run-card">
+                <div class="flex items-center justify-between gap-2 mb-3">
+                  <span class="font-mono text-xs font-bold text-[#5A6572] uppercase">Run 1 · Baseline</span>
+                  <span class="rounded-full bg-[#FEE2E2] text-[#991B1B] font-mono text-[0.66rem] font-bold px-2.5 py-0.5">BASELINE</span>
+                </div>
+                <ul class="space-y-2 text-xs sm:text-sm text-[#374151]">
+                  <li class="flex justify-between gap-2"><span>False failsafes:</span><span class="font-mono font-bold text-[#B91C1C]">12,377 (82.53%)</span></li>
+                  <li class="flex justify-between gap-2"><span>Obstacle escapes:</span><span class="font-mono font-semibold text-[#0F171A]">0</span></li>
+                  <li class="flex justify-between gap-2"><span>Latency p50 / p99:</span><span class="font-mono text-[#0F171A]">5.00 / 11.60 µs</span></li>
+                  <li class="flex justify-between gap-2"><span>Heap allocation:</span><span class="font-mono font-semibold text-[#3E8E0B]">0 B heap</span></li>
+                </ul>
+              </div>
+
+              <!-- Run 2 -->
+              <div class="test-run-card">
+                <div class="flex items-center justify-between gap-2 mb-3">
+                  <span class="font-mono text-xs font-bold text-[#0F171A] uppercase">Run 2 · Watchdog Fix</span>
+                  <span class="rounded-full bg-[#F3F4F6] text-[#0F171A] font-mono text-[0.66rem] font-bold px-2.5 py-0.5">200 ms TIMEOUT</span>
+                </div>
+                <p class="text-[0.72rem] text-[#5A6572] mb-2.5">Fix: <code class="font-mono text-[#0F171A]">ts/seq</code> + <code class="font-mono text-[#0F171A]">200 ms</code> timeout</p>
+                <ul class="space-y-2 text-xs sm:text-sm text-[#374151]">
+                  <li class="flex justify-between gap-2"><span>False failsafes:</span><span class="font-mono font-bold text-[#3E8E0B]">0</span></li>
+                  <li class="flex justify-between gap-2"><span>Obstacle escapes:</span><span class="font-mono font-semibold text-[#0F171A]">0</span></li>
+                  <li class="flex justify-between gap-2"><span>Latency p50 / p99:</span><span class="font-mono text-[#0F171A]">3.10 / 5.10 µs</span></li>
+                  <li class="flex justify-between gap-2"><span>Heap allocation:</span><span class="font-mono font-semibold text-[#3E8E0B]">0 B heap</span></li>
+                </ul>
+              </div>
+
+              <!-- Run 3 (Final Verified Winner) -->
+              <div class="test-run-card is-winner">
+                <div class="flex items-center justify-between gap-2 mb-3">
+                  <span class="font-mono text-xs font-bold text-[#0F171A] uppercase">Run 3 · Final Verified</span>
+                  <span class="hl-lime text-[0.66rem] px-2.5 py-0.5">PASS</span>
+                </div>
+                <p class="text-[0.72rem] text-[#4B5563] mb-2.5">Fix: Narrow-obstacle + high-alt + <code class="font-mono text-[#0F171A]">overpass_cleared</code> latch</p>
+                <ul class="space-y-2 text-xs sm:text-sm text-[#374151]">
+                  <li class="flex justify-between gap-2"><span>False failsafes:</span><span class="hl-lime text-[0.72rem] px-2 py-0">0</span></li>
+                  <li class="flex justify-between gap-2"><span>VERTICAL_ESCAPE:</span><span class="font-mono font-bold text-[#0F171A]">2,888 (1,444 × 2 walls)</span></li>
+                  <li class="flex justify-between gap-2"><span>NOMINAL ticks:</span><span class="font-mono font-semibold text-[#0F171A]">12,109</span></li>
+                  <li class="flex justify-between gap-2"><span>p50 / p99 / max:</span><span class="font-mono font-bold text-[#0F171A]">2.80 / 5.80 / 422.40 µs</span></li>
+                  <li class="flex justify-between gap-2"><span>Missed / Heap / NaN:</span><span class="font-mono font-bold text-[#3E8E0B]">0 / 0 B / 0</span></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <!-- watchdog_tests.rs (8/8 PASS) -->
+          <div class="bento-card p-5 sm:p-7">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <div>
+                <h3 class="font-display text-lg sm:text-xl font-semibold text-[#0F171A]">
+                  Watchdog &amp; Narrow-Obstacle Integration Tests — <code class="font-mono text-sm sm:text-base text-[#3E8E0B]">watchdog_tests.rs</code>
+                </h3>
+                <p class="text-xs text-[#5A6572] mt-0.5">Executed in latest session · total runtime <code class="font-mono text-[#0F171A]">0.00s</code></p>
+              </div>
+              <span class="hl-lime text-xs px-3.5 py-1">8 / 8 PASS · 0.00s</span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+              <div class="test-check-pill"><span class="h-5 w-5 rounded-full bg-[#C4F15B] text-[#0F171A] flex items-center justify-center text-[11px] font-bold shrink-0">✓</span><span class="break-all">flat_clear_sky_with_fresh_timestamps_never_freezes</span></div>
+              <div class="test-check-pill"><span class="h-5 w-5 rounded-full bg-[#C4F15B] text-[#0F171A] flex items-center justify-center text-[11px] font-bold shrink-0">✓</span><span class="break-all">twenty_hz_sensor_in_one_khz_loop_never_false_trips</span></div>
+              <div class="test-check-pill"><span class="h-5 w-5 rounded-full bg-[#C4F15B] text-[#0F171A] flex items-center justify-center text-[11px] font-bold shrink-0">✓</span><span class="break-all">stale_sensor_trips_after_timeout_and_recovers_on_fresh_sample</span></div>
+              <div class="test-check-pill"><span class="h-5 w-5 rounded-full bg-[#C4F15B] text-[#0F171A] flex items-center justify-center text-[11px] font-bold shrink-0">✓</span><span class="break-all">stationary_hover_does_not_trip_on_stale_timestamp</span></div>
+              <div class="test-check-pill"><span class="h-5 w-5 rounded-full bg-[#C4F15B] text-[#0F171A] flex items-center justify-center text-[11px] font-bold shrink-0">✓</span><span class="break-all">narrow_single_beam_obstacle_triggers_escape_and_braking</span></div>
+              <div class="test-check-pill"><span class="h-5 w-5 rounded-full bg-[#C4F15B] text-[#0F171A] flex items-center justify-center text-[11px] font-bold shrink-0">✓</span><span class="break-all">warning_zone_single_tick_noise_is_debounced_then_confirmed</span></div>
+              <div class="test-check-pill"><span class="h-5 w-5 rounded-full bg-[#C4F15B] text-[#0F171A] flex items-center justify-center text-[11px] font-bold shrink-0">✓</span><span class="break-all">vertical_escape_clears_back_to_nominal_after_hysteresis</span></div>
+              <div class="test-check-pill"><span class="h-5 w-5 rounded-full bg-[#C4F15B] text-[#0F171A] flex items-center justify-center text-[11px] font-bold shrink-0">✓</span><span class="break-all">high_altitude_narrow_obstacle_still_brakes_and_climbs</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PANEL B: Existing Integration Tests (22 files, 105 tests) -->
+        <div data-test-panel="integration" class="hidden space-y-4">
+          <div class="accent-callout p-4 sm:p-5 text-xs sm:text-sm text-[#374151]">
+            <strong class="text-[#0F171A]">Honest Session Note:</strong> Ye 22 existing integration files (<span class="font-mono font-semibold text-[#0F171A]">105 tests</span>) is session mein re-run nahi kiye gaye kyunki root <code class="font-mono text-xs bg-[#F3F4F6] px-1.5 py-0.5 rounded">Cargo.lock</code> mein uncached optional <code class="font-mono text-xs bg-[#F3F4F6] px-1.5 py-0.5 rounded">bevy</code> / <code class="font-mono text-xs bg-[#F3F4F6] px-1.5 py-0.5 rounded">rerun</code> dependencies hain.
+          </div>
+
+          <div class="bento-card overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse min-w-[660px]">
+                <thead>
+                  <tr class="bg-[#F8F9FA] border-b border-[#E5E7EB] text-[0.7rem] font-mono uppercase tracking-wider text-[#5A6572]">
+                    <th class="py-3 px-5 font-semibold w-12">#</th>
+                    <th class="py-3 px-5 font-semibold">Test File (<code class="normal-case">tests/*.rs</code>)</th>
+                    <th class="py-3 px-5 font-semibold w-24 text-center">Tests</th>
+                    <th class="py-3 px-5 font-semibold">Focus Area</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-[#ECEFF2] text-xs sm:text-sm">
+                  <tr class="compare-row"><td class="py-2.5 px-5 font-mono text-[#5A6572]">1</td><td class="py-2.5 px-5 font-mono font-medium text-[#0F171A]">regression_reflex_physics.rs</td><td class="py-2.5 px-5 text-center"><span class="hl-lime px-2 py-0.5">25</span></td><td class="py-2.5 px-5 text-[#5A6572]">Core reflex &amp; physics regression suite</td></tr>
+                  <tr class="compare-row"><td class="py-2.5 px-5 font-mono text-[#5A6572]">2</td><td class="py-2.5 px-5 font-mono font-medium text-[#0F171A]">actuator_reality_gap.rs</td><td class="py-2.5 px-5 text-center font-mono font-semibold">7</td><td class="py-2.5 px-5 text-[#5A6572]">Actuator lag / reality-gap tests</td></tr>
+                  <tr class="compare-row"><td class="py-2.5 px-5 font-mono text-[#5A6572]">3</td><td class="py-2.5 px-5 font-mono font-medium text-[#0F171A]">chaos_fault_injection.rs</td><td class="py-2.5 px-5 text-center font-mono font-semibold">5</td><td class="py-2.5 px-5 text-[#5A6572]">Fault injection &amp; sensor chaos</td></tr>
+                  <tr class="compare-row"><td class="py-2.5 px-5 font-mono text-[#5A6572]">4</td><td class="py-2.5 px-5 font-mono font-medium text-[#0F171A]">ego_spatial_memory_ring_tests.rs</td><td class="py-2.5 px-5 text-center font-mono font-semibold">5</td><td class="py-2.5 px-5 text-[#5A6572]">Ego spatial memory ring</td></tr>
+                  <tr class="compare-row"><td class="py-2.5 px-5 font-mono text-[#5A6572]">5</td><td class="py-2.5 px-5 font-mono font-medium text-[#0F171A]">embedded_mcu_benchmarks.rs</td><td class="py-2.5 px-5 text-center font-mono font-semibold">5</td><td class="py-2.5 px-5 text-[#5A6572]">Bare-metal / MCU latency &amp; benchmarks</td></tr>
+                  <tr class="compare-row"><td class="py-2.5 px-5 font-mono text-[#5A6572]">6</td><td class="py-2.5 px-5 font-mono font-medium text-[#0F171A]">real_world_dataset_replay.rs</td><td class="py-2.5 px-5 text-center font-mono font-semibold">5</td><td class="py-2.5 px-5 text-[#5A6572]">Synthetic/dataset replay (KITTI, TUM VI, etc.)</td></tr>
+                  <tr class="compare-row"><td class="py-2.5 px-5 font-mono text-[#5A6572]">7</td><td class="py-2.5 px-5 font-mono font-medium text-[#0F171A]">reflex_tests.rs</td><td class="py-2.5 px-5 text-center font-mono font-semibold">5</td><td class="py-2.5 px-5 text-[#5A6572]">2D reflex logic tests</td></tr>
+                  <tr class="compare-row"><td class="py-2.5 px-5 font-mono text-[#5A6572]">8</td><td class="py-2.5 px-5 font-mono font-medium text-[#0F171A]">ros2_drone3d_universal_interface.rs</td><td class="py-2.5 px-5 text-center font-mono font-semibold">5</td><td class="py-2.5 px-5 text-[#5A6572]">3D Drone ROS2 C-FFI interface</td></tr>
+                  <tr class="compare-row"><td class="py-2.5 px-5 font-mono text-[#5A6572]">9</td><td class="py-2.5 px-5 font-mono font-medium text-[#0F171A]">stress_matrix.rs</td><td class="py-2.5 px-5 text-center font-mono font-semibold">5</td><td class="py-2.5 px-5 text-[#5A6572]">Multi-scenario stress matrix</td></tr>
+                  <tr class="compare-row"><td class="py-2.5 px-5 font-mono text-[#5A6572]">10</td><td class="py-2.5 px-5 font-mono font-medium text-[#0F171A]">unified_drone_autopilot_integration.rs</td><td class="py-2.5 px-5 text-center font-mono font-semibold">5</td><td class="py-2.5 px-5 text-[#5A6572]">Unified 3D autopilot integration</td></tr>
+                  <tr class="compare-row"><td class="py-2.5 px-5 font-mono text-[#5A6572]">11</td><td class="py-2.5 px-5 font-mono font-medium text-[#0F171A]">drone3d_scenarios.rs</td><td class="py-2.5 px-5 text-center font-mono font-semibold">4</td><td class="py-2.5 px-5 text-[#5A6572]">3D flight scenarios (incl. overpass window climb)</td></tr>
+                  <tr class="compare-row"><td class="py-2.5 px-5 font-mono text-[#5A6572]">12</td><td class="py-2.5 px-5 font-mono font-medium text-[#0F171A]">ros2_universal_interface.rs</td><td class="py-2.5 px-5 text-center font-mono font-semibold">4</td><td class="py-2.5 px-5 text-[#5A6572]">2D ROS2 universal C-FFI interface</td></tr>
+                  <tr class="compare-row"><td class="py-2.5 px-5 font-mono text-[#5A6572]">13</td><td class="py-2.5 px-5 font-mono font-medium text-[#0F171A]">sitl_scenarios.rs</td><td class="py-2.5 px-5 text-center font-mono font-semibold">4</td><td class="py-2.5 px-5 text-[#5A6572]">SITL scenarios</td></tr>
+                  <tr class="compare-row"><td class="py-2.5 px-5 font-mono text-[#5A6572]">14</td><td class="py-2.5 px-5 font-mono font-medium text-[#0F171A]">topological_scenarios.rs</td><td class="py-2.5 px-5 text-center font-mono font-semibold">4</td><td class="py-2.5 px-5 text-[#5A6572]">Topological memory / loop closure / homing</td></tr>
+                  <tr class="compare-row"><td class="py-2.5 px-5 font-mono text-[#5A6572]">15</td><td class="py-2.5 px-5 font-mono font-medium text-[#0F171A]">wave_field_safety.rs</td><td class="py-2.5 px-5 text-center font-mono font-semibold">4</td><td class="py-2.5 px-5 text-[#5A6572]">Wave-Field potential engine safety</td></tr>
+                  <tr class="compare-row"><td class="py-2.5 px-5 font-mono text-[#5A6572]">16</td><td class="py-2.5 px-5 font-mono font-medium text-[#0F171A]">gap_preservation_and_breakout_tests.rs</td><td class="py-2.5 px-5 text-center font-mono font-semibold">3</td><td class="py-2.5 px-5 text-[#5A6572]">Gap preservation &amp; breakout</td></tr>
+                  <tr class="compare-row"><td class="py-2.5 px-5 font-mono text-[#5A6572]">17</td><td class="py-2.5 px-5 font-mono font-medium text-[#0F171A]">hil_px4_gazebo_closed_loop.rs</td><td class="py-2.5 px-5 text-center font-mono font-semibold">3</td><td class="py-2.5 px-5 text-[#5A6572]">PX4 SITL + Gazebo closed-loop MAVLink v2</td></tr>
+                  <tr class="compare-row"><td class="py-2.5 px-5 font-mono text-[#5A6572]">18</td><td class="py-2.5 px-5 font-mono font-medium text-[#0F171A]">landed_state_test.rs</td><td class="py-2.5 px-5 text-center font-mono font-semibold">2</td><td class="py-2.5 px-5 text-[#5A6572]">Landed state detection</td></tr>
+                  <tr class="compare-row"><td class="py-2.5 px-5 font-mono text-[#5A6572]">19</td><td class="py-2.5 px-5 font-mono font-medium text-[#0F171A]">memory_footprint_tests.rs</td><td class="py-2.5 px-5 text-center font-mono font-semibold">2</td><td class="py-2.5 px-5 text-[#5A6572]">Static memory footprint bounds</td></tr>
+                  <tr class="compare-row"><td class="py-2.5 px-5 font-mono text-[#5A6572]">20</td><td class="py-2.5 px-5 font-mono font-medium text-[#0F171A]">bridge_hal_architecture_check.rs</td><td class="py-2.5 px-5 text-center font-mono font-semibold">1</td><td class="py-2.5 px-5 text-[#5A6572]">HAL / bridge architecture check</td></tr>
+                  <tr class="compare-row"><td class="py-2.5 px-5 font-mono text-[#5A6572]">21</td><td class="py-2.5 px-5 font-mono font-medium text-[#0F171A]">monte_carlo_1000.rs</td><td class="py-2.5 px-5 text-center font-mono font-semibold">1</td><td class="py-2.5 px-5 text-[#5A6572]">1,000-trial Monte Carlo suite</td></tr>
+                  <tr class="compare-row"><td class="py-2.5 px-5 font-mono text-[#5A6572]">22</td><td class="py-2.5 px-5 font-mono font-medium text-[#0F171A]">takeoff_scenario_test.rs</td><td class="py-2.5 px-5 text-center font-mono font-semibold">1</td><td class="py-2.5 px-5 text-[#5A6572]">Takeoff scenario check</td></tr>
+                </tbody>
+                <tfoot>
+                  <tr class="bg-[#F4FBE4] border-t border-[#DDF49D] font-semibold text-sm">
+                    <td class="py-3 px-5"></td>
+                    <td class="py-3 px-5 font-display text-[#0F171A]">Total Existing Integration Suite</td>
+                    <td class="py-3 px-5 text-center"><span class="hl-dark px-2.5 py-0.5">105</span></td>
+                    <td class="py-3 px-5 font-mono text-xs text-[#3E8E0B]">22 test files in tests/*.rs</td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- PANEL C & D: Unit Tests Inside src/ + C Smoke, Python & Benchmarks -->
+        <div data-test-panel="unit" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <!-- C. Unit Tests -->
+          <div class="bento-card p-6 sm:p-7">
+            <div class="flex items-center justify-between gap-2 mb-5">
+              <h3 class="font-display text-lg sm:text-xl font-semibold text-[#0F171A]">C. Unit Tests Inside <code class="font-mono text-base">src/</code></h3>
+              <span class="hl-lime px-3 py-1">5 files · 18 tests</span>
+            </div>
+            <div class="space-y-3">
+              <div class="flex items-center justify-between gap-3 rounded-xl bg-[#F8F9FA] border border-[#ECEFF2] px-4 py-3">
+                <code class="font-mono text-xs sm:text-sm font-semibold text-[#0F171A]">motor_mixer.rs</code>
+                <span class="hl-dark text-[0.72rem] px-2.5 py-0.5">8 tests</span>
+              </div>
+              <div class="rounded-xl bg-[#F4FBE4] border border-[#C4F15B] px-4 py-3">
+                <div class="flex items-center justify-between gap-3">
+                  <code class="font-mono text-xs sm:text-sm font-semibold text-[#0F171A]">arbiter3d.rs</code>
+                  <span class="hl-lime text-[0.72rem] px-2.5 py-0.5">4 tests · NEW</span>
+                </div>
+                <p class="text-[0.74rem] text-[#374151] mt-1">Added in this session; same 4 watchdog cases covered in <code class="font-mono">watchdog_tests.rs</code>.</p>
+              </div>
+              <div class="flex items-center justify-between gap-3 rounded-xl bg-[#F8F9FA] border border-[#ECEFF2] px-4 py-3">
+                <code class="font-mono text-xs sm:text-sm font-semibold text-[#0F171A]">mavlink/mod.rs</code>
+                <span class="hl-dark text-[0.72rem] px-2.5 py-0.5">3 tests</span>
+              </div>
+              <div class="flex items-center justify-between gap-3 rounded-xl bg-[#F8F9FA] border border-[#ECEFF2] px-4 py-3">
+                <code class="font-mono text-xs sm:text-sm font-semibold text-[#0F171A]">safety_state_machine.rs</code>
+                <span class="hl-dark text-[0.72rem] px-2.5 py-0.5">2 tests</span>
+              </div>
+              <div class="flex items-center justify-between gap-3 rounded-xl bg-[#F8F9FA] border border-[#ECEFF2] px-4 py-3">
+                <code class="font-mono text-xs sm:text-sm font-semibold text-[#0F171A]">frame_types.rs</code>
+                <span class="hl-dark text-[0.72rem] px-2.5 py-0.5">1 test</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- D. C Smoke, Python & Benchmarks -->
+          <div class="bento-card p-6 sm:p-7 space-y-5">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="font-display text-lg sm:text-xl font-semibold text-[#0F171A]">D. C Smoke, Python &amp; Benches</h3>
+              <span class="hl-dark px-3 py-1">7 tools</span>
+            </div>
+
+            <div>
+              <div class="font-mono text-[0.68rem] font-bold uppercase tracking-wider text-[#5A6572] mb-2">C-ABI Smoke Test</div>
+              <div class="rounded-xl bg-[#F8F9FA] border border-[#ECEFF2] px-4 py-2.5 font-mono text-xs sm:text-sm font-semibold text-[#0F171A]">c_smoke_test.c</div>
+            </div>
+
+            <div>
+              <div class="font-mono text-[0.68rem] font-bold uppercase tracking-wider text-[#5A6572] mb-2">Python Tests &amp; Bench Scripts</div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div class="rounded-xl bg-[#F8F9FA] border border-[#ECEFF2] px-3.5 py-2.5 font-mono text-xs text-[#0F171A]">test_report_fidelity.py</div>
+                <div class="rounded-xl bg-[#F8F9FA] border border-[#ECEFF2] px-3.5 py-2.5 font-mono text-xs text-[#0F171A]">run_benchmark.py</div>
+                <div class="rounded-xl bg-[#F8F9FA] border border-[#ECEFF2] px-3.5 py-2.5 font-mono text-xs text-[#0F171A]">test_check_indices.py</div>
+                <div class="rounded-xl bg-[#F8F9FA] border border-[#ECEFF2] px-3.5 py-2.5 font-mono text-xs text-[#0F171A]">test_lidar.py</div>
+              </div>
+            </div>
+
+            <div>
+              <div class="font-mono text-[0.68rem] font-bold uppercase tracking-wider text-[#5A6572] mb-2">Rust Benchmark &amp; Heap Profiler</div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div class="rounded-xl bg-[#F4FBE4] border border-[#C4F15B] px-3.5 py-2.5 font-mono text-xs font-semibold text-[#0F171A]">inference_bench.rs</div>
+                <div class="rounded-xl bg-[#F4FBE4] border border-[#C4F15B] px-3.5 py-2.5 font-mono text-xs font-semibold text-[#0F171A]">measure_heap.rs</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PANEL E: Saved Report Files in Repo (10 files) -->
+        <div data-test-panel="reports" class="hidden">
+          <div class="bento-card p-6 sm:p-7">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+              <h3 class="font-display text-lg sm:text-xl font-semibold text-[#0F171A]">E. Saved Report Files in Repo</h3>
+              <span class="hl-lime px-3 py-1">10 reports</span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div class="flex items-center justify-between gap-2 rounded-xl bg-[#F4FBE4] border border-[#C4F15B] px-4 py-3">
+                <code class="font-mono text-xs font-bold text-[#0F171A] break-all">BENCHMARK_REPORT.md</code>
+                <span class="hl-dark text-[0.66rem] px-2 py-0.5 shrink-0">THIS SESSION</span>
+              </div>
+              <div class="flex items-center justify-between gap-2 rounded-xl bg-[#F8F9FA] border border-[#ECEFF2] px-4 py-3">
+                <code class="font-mono text-xs font-medium text-[#0F171A] break-all">REPORT.md</code>
+                <span class="font-mono text-[0.66rem] text-[#5A6572] shrink-0">MD</span>
+              </div>
+              <div class="flex items-center justify-between gap-2 rounded-xl bg-[#F8F9FA] border border-[#ECEFF2] px-4 py-3">
+                <code class="font-mono text-xs font-medium text-[#0F171A] break-all">ACTUATOR_REALITY_GAP_1000_REPORT.txt</code>
+                <span class="font-mono text-[0.66rem] text-[#5A6572] shrink-0">TXT</span>
+              </div>
+              <div class="flex items-center justify-between gap-2 rounded-xl bg-[#F8F9FA] border border-[#ECEFF2] px-4 py-3">
+                <code class="font-mono text-xs font-medium text-[#0F171A] break-all">DRONE_3D_VOLUMETRIC_ENGINE_REPORT.txt</code>
+                <span class="font-mono text-[0.66rem] text-[#5A6572] shrink-0">TXT</span>
+              </div>
+              <div class="flex items-center justify-between gap-2 rounded-xl bg-[#F8F9FA] border border-[#ECEFF2] px-4 py-3">
+                <code class="font-mono text-xs font-medium text-[#0F171A] break-all">EMBEDDED_MCU_BAREMETAL_REPORT.txt</code>
+                <span class="font-mono text-[0.66rem] text-[#5A6572] shrink-0">TXT</span>
+              </div>
+              <div class="flex items-center justify-between gap-2 rounded-xl bg-[#F8F9FA] border border-[#ECEFF2] px-4 py-3">
+                <code class="font-mono text-xs font-medium text-[#0F171A] break-all">HIL_PX4_GAZEBO_CLOSED_LOOP_REPORT.txt</code>
+                <span class="font-mono text-[0.66rem] text-[#5A6572] shrink-0">TXT</span>
+              </div>
+              <div class="flex items-center justify-between gap-2 rounded-xl bg-[#F8F9FA] border border-[#ECEFF2] px-4 py-3">
+                <code class="font-mono text-xs font-medium text-[#0F171A] break-all">MONTE_CARLO_1000_TEST_REPORT.txt</code>
+                <span class="font-mono text-[0.66rem] text-[#5A6572] shrink-0">TXT</span>
+              </div>
+              <div class="flex items-center justify-between gap-2 rounded-xl bg-[#F8F9FA] border border-[#ECEFF2] px-4 py-3">
+                <code class="font-mono text-xs font-medium text-[#0F171A] break-all">REAL_WORLD_DATASET_1000_REPORT.txt</code>
+                <span class="font-mono text-[0.66rem] text-[#5A6572] shrink-0">TXT</span>
+              </div>
+              <div class="flex items-center justify-between gap-2 rounded-xl bg-[#F8F9FA] border border-[#ECEFF2] px-4 py-3">
+                <code class="font-mono text-xs font-medium text-[#0F171A] break-all">ROS2_UNIVERSAL_INTERFACE_REPORT.txt</code>
+                <span class="font-mono text-[0.66rem] text-[#5A6572] shrink-0">TXT</span>
+              </div>
+              <div class="flex items-center justify-between gap-2 rounded-xl bg-[#F8F9FA] border border-[#ECEFF2] px-4 py-3">
+                <code class="font-mono text-xs font-medium text-[#0F171A] break-all">UNIFIED_DRONE_AUTOPILOT_REPORT.txt</code>
+                <span class="font-mono text-[0.66rem] text-[#5A6572] shrink-0">TXT</span>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -1298,6 +1627,7 @@ Node(
         <a href="#engine" class="hover:text-[#0F171A] transition-colors">Engine</a>
         <a href="#use-cases" class="hover:text-[#0F171A] transition-colors">Use Cases</a>
         <a href="#compare" class="hover:text-[#0F171A] transition-colors">Compare</a>
+        <a href="#testing" class="hover:text-[#0F171A] transition-colors">Testing</a>
         <a href="#roadmap" class="hover:text-[#0F171A] transition-colors">Roadmap</a>
         <a href="#status" class="hover:text-[#0F171A] transition-colors">Status</a>
         <a href="https://github.com/jay-123-oss" target="_blank" rel="noopener noreferrer" class="hover:text-[#0F171A] transition-colors">GitHub</a>

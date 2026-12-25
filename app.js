@@ -67,6 +67,12 @@
     { label: 'Standard AI vs Wavestack Table', meta: 'Compare', target: '#compare' },
     { label: 'QNX 8.0 Flight Demo Video', meta: 'YouTube Demo', target: '#status' },
     { label: 'Testbed & Benchmark Methodology', meta: 'Status · 0 B / 0.807 µs', target: '#status' },
+    { label: 'Testing Suite (131+ Tests)', meta: 'Testing · PX4 Replay & Watchdog', target: '#testing' },
+    { label: 'PX4 .ulg Replay Run 1–3 (14,997 ticks)', meta: 'Testing · p50 2.80 µs', target: '#testing', testTab: 'replay' },
+    { label: 'watchdog_tests.rs (8/8 PASS)', meta: 'Testing · Narrow Obstacle', target: '#testing', testTab: 'replay' },
+    { label: 'Integration Tests (22 files · 105 tests)', meta: 'Testing · tests/*.rs', target: '#testing', testTab: 'integration' },
+    { label: 'Unit Tests, C Smoke & Python Scripts', meta: 'Testing · src/ & benches', target: '#testing', testTab: 'unit' },
+    { label: 'Saved Repo Reports (10 files)', meta: 'Testing · BENCHMARK_REPORT.md', target: '#testing', testTab: 'reports' },
     { label: 'Architecture & wave_core.h C-ABI', meta: 'Docs · Rust #![no_std]', target: '#architecture', tab: 'c-abi' },
     { label: 'wave_config.toml', meta: 'Docs · Runtime Config', target: '#architecture', tab: 'config' },
     { label: 'ROS2 / MAVLink Launch', meta: 'Docs · Bridge', target: '#architecture', tab: 'ros2' },
@@ -81,8 +87,9 @@
   const searchInput = document.getElementById('nav-search-input');
   const searchResults = document.getElementById('nav-search-results');
 
-  function jumpToItem(target, tabName) {
+  function jumpToItem(target, tabName, testTabName) {
     if (tabName) activateCodeTab(tabName);
+    if (testTabName) activateTestTab(testTabName);
     const el = document.querySelector(target);
     if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
     toggleDrawer(true);
@@ -103,7 +110,7 @@
       ? matches
           .map(
             (m) => `
-          <button type="button" data-jump="${m.target}" ${m.tab ? `data-tab="${m.tab}"` : ''}
+          <button type="button" data-jump="${m.target}" ${m.tab ? `data-tab="${m.tab}"` : ''} ${m.testTab ? `data-test-tab="${m.testTab}"` : ''}
             class="w-full text-left px-4 py-2.5 hover:bg-[#F3F4F6] flex items-center justify-between gap-3 transition-colors border-b border-[#F1F3F5] last:border-b-0">
             <span class="text-sm font-medium text-[#0F171A] truncate">${m.label}</span>
             <span class="text-[11px] font-mono text-[#3E8E0B] font-semibold shrink-0">${m.meta.split('·')[0].trim()}</span>
@@ -115,7 +122,11 @@
     searchResults.classList.add('is-open');
     searchResults.querySelectorAll('button[data-jump]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        jumpToItem(btn.getAttribute('data-jump'), btn.getAttribute('data-tab'));
+        jumpToItem(
+          btn.getAttribute('data-jump'),
+          btn.getAttribute('data-tab'),
+          btn.getAttribute('data-test-tab')
+        );
         searchResults.classList.remove('is-open');
         searchInput.blur();
       });
@@ -153,7 +164,7 @@
       const hit = searchIndex.find(
         (m) => m.label.toLowerCase().includes(q) || m.meta.toLowerCase().includes(q)
       );
-      if (hit) jumpToItem(hit.target, hit.tab);
+      if (hit) jumpToItem(hit.target, hit.tab, hit.testTab);
       else jumpToItem('#compare');
     });
   }
@@ -285,7 +296,26 @@
     });
   }
 
-  // ---- 7. FAQ Accordion ----
+  // ---- 7. Testing Suite Tabs ----
+  const testTabs = document.querySelectorAll('.test-tab[data-test-tab]');
+  const testPanels = document.querySelectorAll('[data-test-panel]');
+
+  function activateTestTab(tabKey) {
+    testTabs.forEach((btn) => {
+      const active = btn.getAttribute('data-test-tab') === tabKey;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-selected', String(active));
+    });
+    testPanels.forEach((panel) => {
+      panel.classList.toggle('hidden', panel.getAttribute('data-test-panel') !== tabKey);
+    });
+  }
+
+  testTabs.forEach((btn) => {
+    btn.addEventListener('click', () => activateTestTab(btn.getAttribute('data-test-tab')));
+  });
+
+  // ---- 8. FAQ Accordion ----
   const faqItems = document.querySelectorAll('.faq-item');
   faqItems.forEach((item) => {
     const trigger = item.querySelector('.faq-trigger');
