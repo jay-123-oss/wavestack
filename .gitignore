@@ -1,0 +1,10 @@
+# Unused raw / unoptimized source assets (optimized copies are committed)
+assets/logo-raw.png
+assets/forest-canopy.jpg
+assets/drone-hero.png
+
+# OS / Editor files
+.DS_Store
+Thumbs.db
+.vercel
+node_modules/

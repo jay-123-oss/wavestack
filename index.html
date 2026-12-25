@@ -1,0 +1,1316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wavestack — Deterministic #![no_std] Rust Reflex Engine for Autonomous Micro-UAVs</title>
+  <meta
+    name="description"
+    content="Wavestack is a deterministic #![no_std] zero-heap Rust collision-avoidance and wind-stability engine for autonomous micro-UAVs and edge robotics. ~0.807 µs/cycle, 0 bytes heap, 1000 Hz on MCUs and QNX 8.0."
+  />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ws: {
+              bg: '#F3F4F6',
+              ink: '#0F171A',
+              muted: '#5A6572',
+              lime: '#C4F15B',
+              green: '#5BC018',
+              border: '#E5E7EB',
+            },
+          },
+          fontFamily: {
+            display: ['Space Grotesk', 'Plus Jakarta Sans', 'sans-serif'],
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <link rel="stylesheet" href="./styles.css" />
+  <link rel="icon" href="./favicon.ico?v=2" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32.png?v=2" />
+  <link rel="icon" type="image/png" sizes="180x180" href="./assets/favicon.png?v=2" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/favicon.png?v=2" />
+  <meta name="theme-color" content="#F3F4F6" />
+
+  <!-- OpenGraph / Social Share Card (WhatsApp, LinkedIn, X) -->
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://wavestack.pages.dev/" />
+  <meta property="og:title" content="Wavestack — Deterministic #![no_std] Rust Reflex Engine" />
+  <meta
+    property="og:description"
+    content="Zero-heap Rust collision-avoidance and wind-stability engine for autonomous micro-UAVs. ~0.807 µs/cycle, 0 B heap, 1000 Hz on MCUs and QNX 8.0."
+  />
+  <meta property="og:image" content="https://wavestack.pages.dev/assets/og-preview.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Wavestack — Deterministic Reflex for Every Autonomous Flight" />
+  <meta
+    name="twitter:description"
+    content="#![no_std] zero-heap Rust collision-avoidance and wind-stability engine. Runs at ~0.807 µs/cycle—no GPU required."
+  />
+  <meta name="twitter:image" content="https://wavestack.pages.dev/assets/og-preview.jpg" />
+</head>
+<body class="bg-[#F3F4F6] text-[#0F171A] antialiased selection:bg-[#C4F15B] selection:text-[#0F171A]">
+
+  <!-- ======================== TOP BRAND LOGO BAR ======================== -->
+  <header class="relative z-40 px-4 pt-5 sm:px-6 lg:px-8">
+    <div class="mx-auto max-w-[1320px] flex items-center justify-between gap-3">
+      <a href="#engine" class="flex items-center shrink-0 rounded-xl" aria-label="Wavestack Home">
+        <img
+          src="./assets/wavestack-logo.png"
+          alt="Wavestack"
+          class="h-8 sm:h-9 w-auto object-contain"
+        />
+      </a>
+
+      <!-- Mobile Menu Button -->
+      <button
+        id="mobile-menu-btn"
+        type="button"
+        aria-expanded="false"
+        aria-controls="mobile-drawer"
+        aria-label="Toggle menu"
+        class="lg:hidden nav-pill-shell h-11 w-11 rounded-full flex items-center justify-center text-[#0F171A]"
+      >
+        <svg id="menu-icon-open" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M4 7h16M4 12h16M4 17h16"></path>
+        </svg>
+        <svg id="menu-icon-close" class="w-5 h-5 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M6 6l12 12M18 6L6 18"></path>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Mobile Drawer (upgraded with Search + Request SDK jump) -->
+    <div id="mobile-drawer" class="mobile-drawer lg:hidden mt-2.5 mx-auto max-w-[1320px]">
+      <div class="nav-pill-shell rounded-3xl p-4 space-y-2.5">
+        <form id="mobile-search-form" class="flex items-center gap-2 rounded-full bg-[#F3F4F6] border border-[#E5E7EB] pl-4 pr-1.5 py-1">
+          <input
+            id="mobile-search-input"
+            type="search"
+            placeholder="Jump to specs, FAQ, docs..."
+            aria-label="Search Wavestack"
+            class="w-full bg-transparent text-xs text-[#0F171A] placeholder-[#6B7280] focus:outline-none"
+          />
+          <button type="submit" aria-label="Search" class="h-7 w-7 rounded-full bg-[#0F171A] text-white flex items-center justify-center shrink-0">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+          </button>
+        </form>
+        <div class="grid grid-cols-1 gap-1">
+          <a href="#engine" class="px-4 py-2.5 rounded-2xl bg-[#C4F15B] text-[#0F171A] text-sm font-semibold">Engine</a>
+          <a href="#use-cases" class="px-4 py-2.5 rounded-2xl hover:bg-[#F3F4F6] text-sm font-medium text-[#374151]">Use Cases</a>
+          <a href="#compare" class="px-4 py-2.5 rounded-2xl hover:bg-[#F3F4F6] text-sm font-medium text-[#374151]">Compare</a>
+          <a href="#status" class="px-4 py-2.5 rounded-2xl hover:bg-[#F3F4F6] text-sm font-medium text-[#374151]">Status</a>
+          <a href="#architecture" class="px-4 py-2.5 rounded-2xl hover:bg-[#F3F4F6] text-sm font-medium text-[#374151]">Architecture</a>
+          <a href="#roadmap" class="px-4 py-2.5 rounded-2xl hover:bg-[#F3F4F6] text-sm font-medium text-[#374151]">Roadmap</a>
+          <a href="#faq" class="px-4 py-2.5 rounded-2xl hover:bg-[#F3F4F6] text-sm font-medium text-[#374151]">FAQ</a>
+        </div>
+        <div class="pt-2 border-t border-[#E5E7EB] flex items-center justify-between gap-2">
+          <span class="inline-flex items-center gap-2 font-mono text-xs font-semibold text-[#0F171A]">
+            <span class="h-2 w-2 rounded-full bg-[#5BC018]"></span>
+            QNX 8.0
+          </span>
+          <a href="#sdk" class="rounded-full bg-[#0F171A] text-[#C4F15B] px-4 py-1.5 text-xs font-bold">Request SDK</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ======================== FIXED BOTTOM FLOATING NAVBAR (NO GET SDK, QNX KEPT) ======================== -->
+  <nav aria-label="Primary navigation" class="bottom-fixed-nav hidden lg:flex items-center justify-center gap-2.5">
+    <div class="nav-pill-shell rounded-full p-1.5 flex items-center gap-1 shrink-0">
+      <a href="#engine" data-section="engine" class="nav-link is-active" aria-current="true">Engine</a>
+      <a href="#use-cases" data-section="use-cases" class="nav-link">Use Cases</a>
+      <a href="#compare" data-section="compare" class="nav-link">Compare</a>
+      <a href="#roadmap" data-section="roadmap" class="nav-link">Roadmap</a>
+      <a href="#status" data-section="status" class="nav-link">Status</a>
+    </div>
+
+    <form
+      id="nav-search-form"
+      class="relative nav-pill-shell search-pill-dock rounded-full pl-4 pr-1.5 flex items-center gap-2 w-[215px] shrink-0"
+      role="search"
+    >
+      <input
+        id="nav-search-input"
+        type="search"
+        placeholder="Search specs, roadmap..."
+        aria-label="Search Wavestack"
+        autocomplete="off"
+        class="w-full bg-transparent text-[0.83rem] text-[#0F171A] placeholder-[#7B8591] focus:outline-none"
+      />
+      <button
+        type="submit"
+        aria-label="Search"
+        class="h-8 w-8 shrink-0 rounded-full bg-[#111418] text-white flex items-center justify-center hover:bg-[#5BC018] hover:text-[#0F171A] transition-colors"
+      >
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"></circle>
+          <path d="M20 20l-3.5-3.5"></path>
+        </svg>
+      </button>
+      <div id="nav-search-results" class="search-results" role="listbox" aria-label="Search suggestions"></div>
+    </form>
+
+    <div class="relative flex items-center shrink-0">
+      <button
+        id="qnx-status-toggle"
+        type="button"
+        aria-pressed="true"
+        title="Toggle runtime profile info"
+        class="status-toggle status-toggle-dock cursor-pointer"
+      >
+        <span class="h-2 w-2 rounded-full bg-[#5BC018] pulse-lime" aria-hidden="true"></span>
+        <span id="qnx-mode-label" class="font-mono text-[0.72rem] font-semibold text-[#0F171A] tracking-tight">QNX 8.0</span>
+        <span class="status-switch-track" aria-hidden="true">
+          <span class="status-switch-thumb"></span>
+        </span>
+      </button>
+
+      <div
+        id="qnx-popover"
+        class="hidden absolute right-0 bottom-[calc(100%+12px)] w-72 rounded-2xl bg-white border border-[#E5E7EB] p-3.5 shadow-xl z-50"
+      >
+        <div class="flex items-center gap-2 mb-1">
+          <span class="h-2 w-2 rounded-full bg-[#5BC018]"></span>
+          <span class="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#3E8E0B]">Verified Target Profile</span>
+        </div>
+        <p id="qnx-popover-detail" class="text-xs text-[#5A6572] leading-relaxed">
+          Profile: QNX SDP 8.0 (SCHED_FIFO · 1000 Hz · 0 missed frames under CPU load).
+        </p>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <!-- ======================== 1. HERO SECTION (FIXED ZERO OVERLAP) ======================== -->
+    <section id="engine" class="hero-canvas pt-4 pb-10 sm:pt-8 lg:pt-6 lg:pb-14">
+      <div class="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8">
+
+        <!-- 2-Column Clean Split: col-span-5 Text | col-span-7 Drone Visual -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 items-center gap-8 lg:gap-6 min-h-[430px] lg:min-h-[470px]">
+
+          <!-- Left Column: Never overlapped by drone rotor -->
+          <div class="lg:col-span-5 relative z-20 pt-2 lg:pt-0">
+            <h1 class="hero-headline">
+              <span class="wt-bold block">DETERMINISTIC</span>
+              <span class="block">
+                <span class="wt-bold">REFLEX</span>
+                <span class="wt-light"> FOR EVERY</span>
+              </span>
+              <span class="block">
+                <span class="wt-bold">AUTONOMOUS</span>
+                <span class="wt-light"> FLIGHT</span>
+              </span>
+            </h1>
+
+            <p class="mt-6 text-[0.96rem] leading-[1.65] text-[#5A6572] max-w-[460px]">
+              <span class="hl-dark">#![no_std]</span>
+              zero-heap Rust collision-avoidance and wind-stability engine. Runs at
+              <span class="hl-lime">~0.807 µs/cycle</span>
+              on tiny MCUs and QNX 8.0—<strong class="text-[#0F171A] font-semibold">no GPU required.</strong>
+            </p>
+
+            <div class="mt-7 flex flex-wrap items-center gap-4">
+              <a href="#sdk" class="cta-pill-dark">
+                <span>Explore SDK</span>
+                <span class="cta-icon-badge" aria-hidden="true">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M5 12h14"></path>
+                    <path d="M13 5l7 7-7 7"></path>
+                  </svg>
+                </span>
+              </a>
+
+              <a
+                href="https://www.youtube.com/watch?v=2bQYYuYMOuo&t=11s"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-2 rounded-full bg-white border border-[#E5E7EB] px-4 py-2.5 text-sm font-semibold text-[#0F171A] hover:border-[#5BC018] transition-colors"
+              >
+                <svg class="w-4 h-4 text-[#5BC018]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M8 5v14l11-7z"></path>
+                </svg>
+                Watch Demo
+              </a>
+            </div>
+          </div>
+
+          <!-- Right Column: Quadcopter cleanly isolated in col-span-7 -->
+          <div class="lg:col-span-7 relative">
+            <div class="hero-visual-stage">
+              <div class="forest-pill-mask">
+                <img
+                  src="./assets/forest-canopy-opt.jpg"
+                  alt="Aerial dark emerald forest canopy"
+                  loading="eager"
+                />
+              </div>
+              <div class="hero-drone-wrap">
+                <img
+                  src="./assets/drone-hero-opt.png"
+                  alt="Autonomous micro-UAV quadcopter concept render with green LED arm strips"
+                  class="hero-drone-img"
+                  loading="eager"
+                />
+              </div>
+              <span class="hidden sm:inline-flex absolute right-3 bottom-3 z-20 rounded-full bg-white/85 backdrop-blur-sm border border-[#E5E7EB] px-2.5 py-0.5 font-mono text-[0.65rem] font-medium text-[#5A6572]">
+                Concept Airframe Render
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Bento Strip (Matches Reference UI) -->
+        <div class="mt-4 lg:mt-2 grid grid-cols-1 md:grid-cols-12 gap-4 items-stretch relative z-20">
+          <!-- Card 1: Trust Badge -->
+          <div class="md:col-span-6 lg:col-span-4 bento-card p-5 flex flex-col justify-between gap-3.5">
+            <div class="flex items-center justify-between gap-3 flex-wrap">
+              <div class="flex items-center" aria-label="Supported platforms">
+                <span class="platform-chip">PX4</span>
+                <span class="platform-chip">ArduPilot</span>
+                <span class="platform-chip">ROS2</span>
+                <span class="platform-chip">ARM</span>
+              </div>
+              <span class="hl-lime gap-1">
+                <svg class="w-3 h-3 text-[#0F171A]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"></path>
+                </svg>
+                0-Byte Heap
+              </span>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <p class="text-[0.9rem] font-semibold text-[#0F171A] tracking-tight">QNX 8.0 &amp; HIL Verified</p>
+              <span class="font-mono text-[0.68rem] uppercase tracking-wider text-[#5A6572]">STATIC RAM</span>
+            </div>
+          </div>
+
+          <div class="hidden lg:block lg:col-span-3" aria-hidden="true"></div>
+
+          <!-- Card 2: Decision Latency -->
+          <div class="md:col-span-3 lg:col-span-3 bento-card p-5 flex flex-col justify-between min-h-[116px]">
+            <div class="font-display font-bold text-[2rem] leading-none tracking-tight text-[#0F171A] tabular-nums">
+              <span data-count-to="0.807" data-decimals="3" data-suffix=" µs">0.807 µs</span>
+            </div>
+            <div class="flex items-center justify-between gap-2 pt-3">
+              <span class="text-[0.8rem] font-medium text-[#5A6572]">Decision Latency (p50)</span>
+              <span class="h-6 w-6 rounded-full bg-[#C4F15B] text-[#0F171A] flex items-center justify-center shrink-0" aria-hidden="true">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M20 6L9 17l-5-5"></path>
+                </svg>
+              </span>
+            </div>
+          </div>
+
+          <!-- Card 3: Deterministic Loop (Lime) -->
+          <div class="md:col-span-3 lg:col-span-2 bento-card-lime p-5 flex flex-col justify-between min-h-[116px]">
+            <div class="font-display font-bold text-[2rem] leading-none tracking-tight text-[#0F171A] tabular-nums">
+              <span data-count-to="1000" data-decimals="0" data-suffix=" Hz">1000 Hz</span>
+            </div>
+            <div class="pt-3">
+              <span class="text-[0.8rem] font-semibold text-[#23320D]">Deterministic Loop</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================== 2. WHERE WAVESTACK CAN BE USED (2×2 BENTO) ======================== -->
+    <section id="use-cases" class="py-16 sm:py-20">
+      <div class="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8">
+
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-5 mb-10 reveal">
+          <div>
+            <span class="section-kicker mb-3.5">
+              <span class="h-1.5 w-1.5 rounded-full bg-[#5BC018]"></span>
+              Where Wavestack Fits Best
+            </span>
+            <h2 class="font-display text-3xl sm:text-4xl lg:text-[2.65rem] font-semibold tracking-tight leading-[1.08] text-[#0F171A]">
+              Built for real drones, <span class="font-light text-[#6B7280]">not lab demos.</span>
+            </h2>
+          </div>
+          <p class="accent-callout px-5 py-3.5 max-w-[460px] text-sm text-[#5A6572] leading-relaxed">
+            <strong class="text-[#0F171A]">Key takeaway:</strong> Runs <span class="hl-lime">standalone</span> on palm-sized drones—or underneath heavy Vision AI as a <span class="hl-dark">1000 Hz</span> safety reflex.
+          </p>
+        </div>
+
+        <!-- 2x2 Crisp Bento Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+
+          <!-- 1. Micro & Nano UAVs -->
+          <article class="bento-card p-7 sm:p-8 flex flex-col justify-between gap-5 reveal reveal-delay-1">
+            <div>
+              <div class="flex items-start justify-between gap-4 mb-5">
+                <div class="bento-icon-box">
+                  <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="3"></circle>
+                    <path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"></path>
+                  </svg>
+                </div>
+                <span class="hl-lime">60–100 mm / &lt;250g</span>
+              </div>
+              <h3 class="font-display text-[1.45rem] font-semibold text-[#0F171A] tracking-tight mb-2">
+                Micro &amp; Nano UAVs
+              </h3>
+              <p class="text-[0.94rem] text-[#5A6572] leading-relaxed">
+                <strong class="text-[#0F171A]">Indoor scouting, narrow tunnels &amp; tight spaces.</strong> Runs completely <span class="hl-dark">standalone</span> where a Jetson or GPU physically cannot fit or lift off.
+              </p>
+            </div>
+            <div class="pt-4 border-t border-[#ECEFF2] flex items-center justify-between text-xs font-mono text-[#5A6572]">
+              <span>Mode: Standalone MCU Reflex</span>
+              <span class="text-[#3E8E0B] font-bold">0-BYTE HEAP</span>
+            </div>
+          </article>
+
+          <!-- 2. Swarm Drones -->
+          <article class="bento-card p-7 sm:p-8 flex flex-col justify-between gap-5 reveal reveal-delay-2">
+            <div>
+              <div class="flex items-start justify-between gap-4 mb-5">
+                <div class="bento-icon-box">
+                  <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="6" r="2.5"></circle>
+                    <circle cx="5.5" cy="17.5" r="2.5"></circle>
+                    <circle cx="18.5" cy="17.5" r="2.5"></circle>
+                    <path d="M10.5 8L6.8 15M13.5 8l3.7 7M8 17.5h8"></path>
+                  </svg>
+                </div>
+                <span class="hl-lime">80–90% lower compute cost</span>
+              </div>
+              <h3 class="font-display text-[1.45rem] font-semibold text-[#0F171A] tracking-tight mb-2">
+                Swarm Drones
+              </h3>
+              <p class="text-[0.94rem] text-[#5A6572] leading-relaxed">
+                <strong class="text-[#0F171A]">Lightweight, low-cost autonomous flocks.</strong> Ultra-low <span class="hl-dark">&lt;1.5W</span> power draw and tiny BOM cost make scaling dozens of coordinated drones financially realistic.
+              </p>
+            </div>
+            <div class="pt-4 border-t border-[#ECEFF2] flex items-center justify-between text-xs font-mono text-[#5A6572]">
+              <span>Advantage: Unit Economics at Scale</span>
+              <span class="text-[#3E8E0B] font-bold">₹1.5k–₹6k / NODE</span>
+            </div>
+          </article>
+
+          <!-- 3. Enterprise & Industrial Hybrid -->
+          <article class="bento-card p-7 sm:p-8 flex flex-col justify-between gap-5 reveal reveal-delay-1">
+            <div>
+              <div class="flex items-start justify-between gap-4 mb-5">
+                <div class="bento-icon-box">
+                  <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                    <path d="M9 12l2 2 4-4"></path>
+                  </svg>
+                </div>
+                <span class="hl-lime">1000 Hz safety spinal cord</span>
+              </div>
+              <h3 class="font-display text-[1.45rem] font-semibold text-[#0F171A] tracking-tight mb-2">
+                Enterprise &amp; Industrial Drones
+              </h3>
+              <p class="text-[0.94rem] text-[#5A6572] leading-relaxed">
+                <strong class="text-[#0F171A]">Warehouse inspection, forest mapping &amp; powerline patrol.</strong> Sits <em>under</em> Vision AI as a deterministic override layer that never pauses for garbage collection.
+              </p>
+            </div>
+            <div class="pt-4 border-t border-[#ECEFF2] flex items-center justify-between text-xs font-mono text-[#5A6572]">
+              <span>Mode: Hybrid AI + Reflex Layer</span>
+              <span class="text-[#3E8E0B] font-bold">PX4 / ROS2</span>
+            </div>
+          </article>
+
+          <!-- 4. Defense & Tactical Micro-UAVs -->
+          <article class="bento-card p-7 sm:p-8 flex flex-col justify-between gap-5 reveal reveal-delay-2">
+            <div>
+              <div class="flex items-start justify-between gap-4 mb-5">
+                <div class="bento-icon-box">
+                  <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 2l8 4v6c0 5-3.5 9-8 10-4.5-1-8-5-8-10V6l8-4z"></path>
+                    <path d="M12 8v8M8 12h8"></path>
+                  </svg>
+                </div>
+                <span class="hl-dark">GPS-Denied · RTOS</span>
+              </div>
+              <h3 class="font-display text-[1.45rem] font-semibold text-[#0F171A] tracking-tight mb-2">
+                Defense &amp; Tactical Micro-UAVs
+              </h3>
+              <p class="text-[0.94rem] text-[#5A6572] leading-relaxed">
+                <strong class="text-[#0F171A]">High-speed obstacle reflex &amp; wind-disturbance rejection.</strong> Built for <span class="hl-lime">deterministic, crash-free</span> execution on QNX 8.0 and hardened RTOS targets without cloud links.
+              </p>
+            </div>
+            <div class="pt-4 border-t border-[#ECEFF2] flex items-center justify-between text-xs font-mono text-[#5A6572]">
+              <span>Execution: Hard Real-Time</span>
+              <span class="text-[#3E8E0B] font-bold">~0.807 µs</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================== 3. HEAD-TO-HEAD COMPARISON TABLE ======================== -->
+    <section id="compare" class="py-16 sm:py-20 bg-[#EAECEF]/60 border-y border-[#E5E7EB]">
+      <div class="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8">
+
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-5 mb-9 reveal">
+          <div>
+            <span class="section-kicker mb-3.5">
+              <span class="h-1.5 w-1.5 rounded-full bg-[#5BC018]"></span>
+              Head-to-Head Comparison
+            </span>
+            <h2 class="font-display text-3xl sm:text-4xl lg:text-[2.65rem] font-semibold tracking-tight leading-[1.08] text-[#0F171A]">
+              Standard AI Drone <span class="font-light text-[#6B7280]">vs.</span> Wavestack Drone
+            </h2>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <span class="hl-dark">~200g+ saved</span>
+            <span class="hl-lime">80–90% cheaper compute</span>
+          </div>
+        </div>
+
+        <div class="bento-card overflow-hidden reveal">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse min-w-[700px]">
+              <thead>
+                <tr class="bg-[#F8F9FA] border-b border-[#E5E7EB] text-[0.72rem] font-mono uppercase tracking-wider text-[#5A6572]">
+                  <th class="py-4 px-6 sm:px-8 font-semibold w-[26%]">Specification</th>
+                  <th class="py-4 px-6 font-semibold w-[36%]">Standard AI Drone (GPU Stack)</th>
+                  <th class="py-4 px-6 sm:px-8 font-bold text-[#0F171A] bg-[#F4FBE4] w-[38%]">
+                    <span class="inline-flex items-center gap-2">
+                      <span class="h-2 w-2 rounded-full bg-[#5BC018]"></span>
+                      Wavestack Drone
+                    </span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-[#ECEFF2] text-[0.9rem]">
+                <tr class="compare-row">
+                  <td class="py-4 px-6 sm:px-8 font-semibold text-[#0F171A]">Compute Hardware Cost</td>
+                  <td class="py-4 px-6 text-[#5A6572]">
+                    <span class="font-mono font-medium text-[#0F171A]">₹25,000 – ₹65,000+</span><br />
+                    <span class="text-xs">Jetson Orin Nano / NX + depth camera</span>
+                  </td>
+                  <td class="py-4 px-6 sm:px-8 bg-[#F4FBE4]/45">
+                    <span class="hl-lime">₹1,500 – ₹6,000</span><br />
+                    <span class="text-xs text-[#374151] mt-1 inline-block">STM32H7 / ESP32-S3 / RPi Zero 2W + ToF/LiDAR</span>
+                  </td>
+                </tr>
+
+                <tr class="compare-row">
+                  <td class="py-4 px-6 sm:px-8 font-semibold text-[#0F171A]">Total Drone Build Cost</td>
+                  <td class="py-4 px-6 font-mono text-[#5A6572]">₹55,000 – ₹1,50,000+</td>
+                  <td class="py-4 px-6 sm:px-8 bg-[#F4FBE4]/45">
+                    <span class="hl-lime">₹12,000 – ₹25,000</span>
+                  </td>
+                </tr>
+
+                <tr class="compare-row">
+                  <td class="py-4 px-6 sm:px-8 font-semibold text-[#0F171A]">Power &amp; Battery Impact</td>
+                  <td class="py-4 px-6 text-[#5A6572]">
+                    <span class="font-mono text-[#0F171A]">10W – 25W</span> · <span class="text-xs font-medium text-[#B91C1C]">15–30% less flight time</span>
+                  </td>
+                  <td class="py-4 px-6 sm:px-8 bg-[#F4FBE4]/45">
+                    <span class="hl-lime">0.1W – 1.5W</span>
+                    <span class="text-xs text-[#374151] ml-1.5">battery stays for motors</span>
+                  </td>
+                </tr>
+
+                <tr class="compare-row">
+                  <td class="py-4 px-6 sm:px-8 font-semibold text-[#0F171A]">Latency (Sensor → Action)</td>
+                  <td class="py-4 px-6 font-mono text-[#5A6572]">20 ms – 80 ms</td>
+                  <td class="py-4 px-6 sm:px-8 bg-[#F4FBE4]/45">
+                    <span class="hl-dark">~0.8 µs – 5.5 µs</span>
+                    <span class="text-xs text-[#374151] ml-1.5 font-mono">(&lt;5 ms total loop)</span>
+                  </td>
+                </tr>
+
+                <tr class="compare-row">
+                  <td class="py-4 px-6 sm:px-8 font-semibold text-[#0F171A]">Drone Size (Min – Max)</td>
+                  <td class="py-4 px-6 text-[#5A6572]">
+                    Min <span class="font-mono text-[#0F171A]">~250 mm</span> <span class="text-xs">(5-inch frame+)</span>
+                  </td>
+                  <td class="py-4 px-6 sm:px-8 bg-[#F4FBE4]/45">
+                    <span class="hl-lime">Min 60 – 100 mm</span>
+                    <span class="text-xs text-[#374151] ml-1.5">(palm-sized)</span>
+                  </td>
+                </tr>
+
+                <tr class="compare-row">
+                  <td class="py-4 px-6 sm:px-8 font-semibold text-[#0F171A]">Compute + Sensor Weight</td>
+                  <td class="py-4 px-6 font-mono text-[#5A6572]">180g – 350g</td>
+                  <td class="py-4 px-6 sm:px-8 bg-[#F4FBE4]/45">
+                    <span class="hl-lime">15g – 45g</span>
+                    <span class="text-xs font-semibold text-[#3E8E0B] ml-1.5">(~200g+ saved)</span>
+                  </td>
+                </tr>
+
+                <tr class="compare-row">
+                  <td class="py-4 px-6 sm:px-8 font-semibold text-[#0F171A]">Memory &amp; OS Footprint</td>
+                  <td class="py-4 px-6 text-[#5A6572]">
+                    <span class="font-mono text-[#0F171A]">4–8 GB RAM</span> <span class="text-xs">(heavy Linux / CUDA)</span>
+                  </td>
+                  <td class="py-4 px-6 sm:px-8 bg-[#F4FBE4]/45">
+                    <span class="hl-dark">0-byte dynamic heap</span><br />
+                    <span class="text-xs text-[#374151] mt-1 inline-block font-mono">32–256 KB static RAM · bare-metal / QNX 8.0</span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Honest Engineering Boundary Callout -->
+        <div class="mt-5 accent-callout p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 reveal">
+          <div class="max-w-[820px]">
+            <div class="font-mono text-[0.7rem] font-bold uppercase tracking-wider text-[#3E8E0B] mb-1">
+              Honest Boundary — Sensor &amp; Intelligence
+            </div>
+            <p class="text-[0.94rem] text-[#374151] leading-relaxed">
+              <strong class="text-[#0F171A]">Standard AI wins at semantic recognition</strong> (identifying people, vehicles, or signs via RGB cameras).
+              <strong class="text-[#0F171A]">Wavestack wins at geometry, speed, safety, size, and cost</strong>—owning the <span class="hl-lime">1000 Hz</span> reflex layer underneath.
+            </p>
+          </div>
+          <span class="hl-dark self-start md:self-center">Spinal Cord, Not Hype</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================== 4. CURRENTLY WORKING ON + REAL YOUTUBE DEMO ======================== -->
+    <section id="status" class="py-16 sm:py-20">
+      <div class="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8">
+
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-5 mb-10 reveal">
+          <div>
+            <span class="section-kicker mb-3.5">
+              <span class="h-2 w-2 rounded-full bg-[#5BC018] pulse-lime"></span>
+              Currently Working On · Live Status
+            </span>
+            <h2 class="font-display text-3xl sm:text-4xl lg:text-[2.65rem] font-semibold tracking-tight leading-[1.08] text-[#0F171A]">
+              Active engineering &amp; <span class="font-light text-[#6B7280]">real flight proof.</span>
+            </h2>
+          </div>
+          <a
+            href="https://www.youtube.com/watch?v=2bQYYuYMOuo&t=11s"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-2 rounded-full bg-[#0F171A] text-white px-5 py-2.5 text-sm font-semibold hover:bg-[#5BC018] hover:text-[#0F171A] transition-colors self-start lg:self-auto"
+          >
+            <svg class="w-4 h-4 text-[#C4F15B]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31.3 31.3 0 0 0 0 12a31.3 31.3 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31.3 31.3 0 0 0 24 12a31.3 31.3 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"></path>
+            </svg>
+            Open QNX 8.0 Demo on YouTube
+          </a>
+        </div>
+
+        <!-- 3-Card Active Status Strip -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-7">
+          <div class="bento-card p-6 reveal reveal-delay-1">
+            <div class="flex items-center gap-2.5 mb-3.5">
+              <span class="h-2.5 w-2.5 rounded-full bg-[#5BC018] pulse-lime shrink-0"></span>
+              <span class="font-mono text-[0.7rem] font-bold uppercase tracking-wider text-[#3E8E0B]">In Progress · SDK</span>
+            </div>
+            <h3 class="font-display text-lg font-semibold text-[#0F171A] mb-2">SDK &amp; Integration</h3>
+            <p class="text-sm text-[#5A6572] leading-relaxed">
+              Packaging <span class="hl-dark">Wave-Core</span> (<code class="font-mono text-xs text-[#0F171A]">#![no_std]</code> Rust + C-ABI <code class="font-mono text-xs text-[#0F171A]">wave_core.h</code>) for drop-in <strong class="text-[#0F171A]">PX4 / ArduPilot / ROS2</strong> compatibility.
+            </p>
+          </div>
+
+          <div class="bento-card p-6 reveal reveal-delay-2">
+            <div class="flex items-center gap-2.5 mb-3.5">
+              <span class="h-2.5 w-2.5 rounded-full bg-[#5BC018] pulse-lime shrink-0"></span>
+              <span class="font-mono text-[0.7rem] font-bold uppercase tracking-wider text-[#3E8E0B]">Verified · QNX 8.0</span>
+            </div>
+            <h3 class="font-display text-lg font-semibold text-[#0F171A] mb-2">Simulation &amp; QNX 8.0 Testing</h3>
+            <p class="text-sm text-[#5A6572] leading-relaxed">
+              Validating <strong class="text-[#0F171A]">48-beam spherical encoder</strong>, 6-DOF collision reflex, and wind compensation (<code class="font-mono text-xs text-[#0F171A]">measure_heap</code>, <code class="font-mono text-xs text-[#0F171A]">inference_bench</code>, <code class="font-mono text-xs text-[#0F171A]">qnx_reflex_controller</code>).
+            </p>
+          </div>
+
+          <div class="bento-card p-6 reveal reveal-delay-3">
+            <div class="flex items-center gap-2.5 mb-3.5">
+              <span class="h-2.5 w-2.5 rounded-full bg-[#5BC018] pulse-lime shrink-0"></span>
+              <span class="font-mono text-[0.7rem] font-bold uppercase tracking-wider text-[#3E8E0B]">Active · Outreach</span>
+            </div>
+            <h3 class="font-display text-lg font-semibold text-[#0F171A] mb-2">Grants &amp; Pilot Outreach</h3>
+            <p class="text-sm text-[#5A6572] leading-relaxed">
+              Preparing hardware prototyping proposals and <strong class="text-[#0F171A]">live technical demos</strong> for incubators, robotics labs, and drone manufacturers.
+            </p>
+          </div>
+        </div>
+
+        <!-- Embedded YouTube Demo + Real Benchmark Stack -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch reveal">
+          <!-- YouTube Flight Demo Video (exact requested URL) -->
+          <div class="lg:col-span-7 bento-card p-4 sm:p-5 flex flex-col gap-3.5">
+            <div class="flex items-center justify-between gap-2 px-1">
+              <div class="flex items-center gap-2.5">
+                <span class="hl-lime">DEMO VIDEO</span>
+                <span class="font-display font-semibold text-[0.95rem] text-[#0F171A]">QNX 8.0 Flight &amp; Reflex Demo</span>
+              </div>
+              <a
+                href="https://www.youtube.com/watch?v=2bQYYuYMOuo&t=11s"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="font-mono text-xs font-semibold text-[#3E8E0B] hover:underline whitespace-nowrap"
+              >
+                Watch ↗
+              </a>
+            </div>
+            <div class="video-frame">
+              <iframe
+                src="https://www.youtube.com/embed/2bQYYuYMOuo?start=11&rel=0"
+                title="Wavestack QNX 8.0 Flight Demo"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                referrerpolicy="strict-origin-when-cross-origin"
+                allowfullscreen
+              ></iframe>
+            </div>
+          </div>
+
+          <!-- Stacked Real Benchmark Proof Cards -->
+          <div class="lg:col-span-5 flex flex-col gap-4 justify-between">
+            <div class="bento-card p-5 flex items-center justify-between gap-4 flex-1">
+              <div>
+                <code class="font-mono text-xs font-bold text-[#0F171A] bg-[#F3F4F6] border border-[#E5E7EB] rounded-full px-2.5 py-1">measure_heap</code>
+                <p class="text-xs text-[#5A6572] mt-2">Compile-time &amp; runtime dynamic allocation check</p>
+              </div>
+              <span class="hl-lime text-sm px-3.5 py-1.5">0 bytes heap</span>
+            </div>
+
+            <div class="bento-card p-5 flex items-center justify-between gap-4 flex-1">
+              <div>
+                <code class="font-mono text-xs font-bold text-[#0F171A] bg-[#F3F4F6] border border-[#E5E7EB] rounded-full px-2.5 py-1">inference_bench</code>
+                <p class="text-xs text-[#5A6572] mt-2">~1.238M cycles/sec on CPU, zero GPU</p>
+              </div>
+              <span class="hl-lime text-sm px-3.5 py-1.5">~0.807 µs</span>
+            </div>
+
+            <div class="bento-card p-5 flex items-center justify-between gap-4 flex-1">
+              <div>
+                <code class="font-mono text-xs font-bold text-[#0F171A] bg-[#F3F4F6] border border-[#E5E7EB] rounded-full px-2.5 py-1">qnx_reflex_controller</code>
+                <p class="text-xs text-[#5A6572] mt-2">Zero missed frames under simulated CPU load</p>
+              </div>
+              <span class="hl-dark text-sm px-3.5 py-1.5">1000 Hz</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Benchmark Testbed & Methodology Card (Honest Transparency) -->
+        <div class="mt-5 accent-callout p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4 reveal">
+          <div>
+            <div class="font-mono text-[0.7rem] font-bold uppercase tracking-wider text-[#3E8E0B] mb-1">
+              Benchmark Testbed &amp; Reproducibility
+            </div>
+            <p class="text-sm text-[#374151] leading-relaxed">
+              Verified on <strong class="text-[#0F171A]">QNX SDP 8.0 (SCHED_FIFO)</strong> with Rust <code class="font-mono text-xs text-[#0F171A]">#![no_std]</code> release build. Full hardware board/CPU clock, p99/max jitter histogram, and sample size (<code class="font-mono text-xs text-[#0F171A]">N</code>) logs are published with the SDK evaluation bundle.
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-2 shrink-0">
+            <span class="rounded-full bg-[#F3F4F6] border border-[#E5E7EB] px-3 py-1 font-mono text-[0.7rem] font-semibold text-[#0F171A]">Target: QNX 8.0</span>
+            <span class="rounded-full bg-[#F3F4F6] border border-[#E5E7EB] px-3 py-1 font-mono text-[0.7rem] font-semibold text-[#0F171A]">p50: ~0.807 µs</span>
+            <a href="#sdk" class="hl-lime px-3 py-1 text-[0.7rem] hover:opacity-90">Request Full Log ↗</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================== 4B. COMPACT ARCHITECTURE & C-ABI CODE PROOF ======================== -->
+    <section id="architecture" class="py-14 sm:py-16 bg-white border-y border-[#E5E7EB]">
+      <div class="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8">
+
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-8 reveal">
+          <div>
+            <span class="section-kicker mb-3">
+              <span class="h-1.5 w-1.5 rounded-full bg-[#5BC018]"></span>
+              Technical Architecture &amp; C-ABI
+            </span>
+            <h2 class="font-display text-2xl sm:text-3xl lg:text-[2.25rem] font-semibold tracking-tight text-[#0F171A]">
+              How it drops into <span class="font-light text-[#6B7280]">any flight stack.</span>
+            </h2>
+          </div>
+          <span class="text-xs font-mono text-[#5A6572]">Click any stage below to inspect memory &amp; timing</span>
+        </div>
+
+        <!-- 4-Stage Pipeline -->
+        <div class="bento-card p-5 sm:p-6 mb-6 reveal bg-[#F8F9FA]">
+          <div class="grid grid-cols-1 md:grid-cols-[1fr_auto_1fr_auto_1fr_auto_1fr] items-stretch gap-2.5">
+            <button type="button" data-arch="sensors" class="arch-node text-left is-active">
+              <span class="font-mono text-[0.65rem] font-bold text-[#5A6572] block mb-1">01 · INPUT</span>
+              <div class="font-display font-semibold text-sm text-[#0F171A]">Sensors</div>
+              <div class="text-xs text-[#5A6572] mt-0.5">ToF / LiDAR / IMU</div>
+            </button>
+            <div class="hidden md:flex items-center justify-center text-[#5BC018]" aria-hidden="true">→</div>
+            <button type="button" data-arch="encoder" class="arch-node text-left">
+              <span class="font-mono text-[0.65rem] font-bold text-[#5A6572] block mb-1">02 · GEOMETRY</span>
+              <div class="font-display font-semibold text-sm text-[#0F171A]">48-Beam Encoder</div>
+              <div class="text-xs text-[#5A6572] mt-0.5">Fixed f32[48]</div>
+            </button>
+            <div class="hidden md:flex items-center justify-center text-[#5BC018]" aria-hidden="true">→</div>
+            <button type="button" data-arch="core" class="arch-node is-core text-left">
+              <span class="font-mono text-[0.65rem] font-bold text-[#C4F15B] block mb-1">03 · REFLEX CORE</span>
+              <div class="font-display font-semibold text-sm text-white">Wave-Core</div>
+              <div class="text-xs font-mono text-[#C4F15B] mt-0.5">#![no_std] Rust</div>
+            </button>
+            <div class="hidden md:flex items-center justify-center text-[#5BC018]" aria-hidden="true">→</div>
+            <button type="button" data-arch="output" class="arch-node text-left">
+              <span class="font-mono text-[0.65rem] font-bold text-[#5A6572] block mb-1">04 · ACTUATION</span>
+              <div class="font-display font-semibold text-sm text-[#0F171A]">MAVLink v2 / ROS2</div>
+              <div class="text-xs text-[#5A6572] mt-0.5">PX4 / ArduPilot</div>
+            </button>
+          </div>
+          <div class="mt-4 pt-4 border-t border-[#E5E7EB] flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div>
+              <span id="arch-detail-badge" class="font-mono text-[0.68rem] font-bold text-[#3E8E0B] uppercase tracking-wider">STAGE 01 · INPUT</span>
+              <h3 id="arch-detail-title" class="font-display text-base font-semibold text-[#0F171A]">Sensors (ToF / LiDAR / IMU)</h3>
+              <p id="arch-detail-desc" class="text-xs sm:text-sm text-[#5A6572] mt-0.5">Ingests raw multi-zone Time-of-Flight arrays, solid-state LiDAR ranges, and 1000 Hz IMU gyro/accel vectors over SPI/I2C/UART with static ring buffers.</p>
+            </div>
+            <span id="arch-detail-stat" class="hl-lime shrink-0 self-start md:self-center">DMA interrupt → static ring</span>
+          </div>
+        </div>
+
+        <!-- Compact Tabbed Code Block -->
+        <div class="code-shell reveal">
+          <div class="px-4 sm:px-5 py-3 border-b border-[#222B33] bg-[#141C21] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-1.5 overflow-x-auto" role="tablist" aria-label="Integration code snippets">
+              <button type="button" role="tab" aria-selected="true" data-tab="c-abi" class="code-tab is-active">wave_core.h</button>
+              <button type="button" role="tab" aria-selected="false" data-tab="config" class="code-tab">wave_config.toml</button>
+              <button type="button" role="tab" aria-selected="false" data-tab="ros2" class="code-tab">ROS2 / MAVLink</button>
+            </div>
+            <div class="flex items-center justify-between sm:justify-end gap-3">
+              <span id="code-filename" class="font-mono text-[0.7rem] text-[#8B949E]">include/wave_core.h</span>
+              <button id="copy-code-btn" type="button" class="inline-flex items-center gap-1.5 rounded-full border border-[#303B45] px-3 py-1 font-mono text-[0.7rem] text-[#E5E7EB] hover:border-[#C4F15B] hover:text-[#C4F15B] transition-colors">
+                <span id="copy-code-label">Copy</span>
+              </button>
+            </div>
+          </div>
+
+          <div data-code-panel="c-abi">
+            <pre class="code-pre"><code><span class="tok-cm">/* Static zero-heap C-ABI for QNX 8.0, PX4, ArduPilot &amp; ARM MCUs */</span>
+<span class="tok-kw">typedef struct</span> {
+  <span class="tok-ty">float</span> beams[<span class="tok-num">48</span>];       <span class="tok-cm">/* Spherical proximity field (m) */</span>
+  <span class="tok-ty">float</span> gyro_xyz[<span class="tok-num">3</span>];     <span class="tok-cm">/* Body angular rate (rad/s)     */</span>
+  <span class="tok-ty">float</span> accel_xyz[<span class="tok-num">3</span>];    <span class="tok-cm">/* Linear accel (m/s^2)          */</span>
+  <span class="tok-ty">uint32_t</span> dt_us;        <span class="tok-cm">/* Nominal period (1000 us)      */</span>
+} <span class="tok-ty">WsSensorFrame</span>;
+
+<span class="tok-kw">typedef struct</span> {
+  <span class="tok-ty">float</span> vel_override[<span class="tok-num">3</span>]; <span class="tok-cm">/* Safe evasion vector           */</span>
+  <span class="tok-ty">float</span> wind_comp[<span class="tok-num">2</span>];    <span class="tok-cm">/* Roll/pitch shear damping      */</span>
+  <span class="tok-ty">uint8_t</span> alert_level;   <span class="tok-cm">/* 0=nominal, 1=damp, 2=evade    */</span>
+} <span class="tok-ty">WsReflexCmd</span>;
+
+<span class="tok-ty">int32_t</span> <span class="tok-fn">ws_reflex_step</span>(<span class="tok-kw">const</span> <span class="tok-ty">WsSensorFrame</span> *in, <span class="tok-ty">WsReflexCmd</span> *out);</code></pre>
+          </div>
+
+          <div data-code-panel="config" class="hidden">
+            <pre class="code-pre"><code><span class="tok-pp">[engine]</span>
+<span class="tok-key">profile</span>          = <span class="tok-str">"qnx_8_sched_fifo"</span>
+<span class="tok-key">loop_hz</span>          = <span class="tok-num">1000</span>
+<span class="tok-key">heap_alloc_limit</span> = <span class="tok-num">0</span>          <span class="tok-cm"># #![no_std] static memory</span>
+
+<span class="tok-pp">[encoder]</span>
+<span class="tok-key">beam_count</span>       = <span class="tok-num">48</span>
+<span class="tok-key">safety_radius_m</span>  = <span class="tok-num">0.85</span>
+<span class="tok-key">min_uav_class</span>    = <span class="tok-str">"60_100mm_micro"</span>
+
+<span class="tok-pp">[transport]</span>
+<span class="tok-key">protocol</span>         = <span class="tok-str">"mavlink_v2"</span>
+<span class="tok-key">ros2_bridge</span>      = <span class="tok-kw">true</span></code></pre>
+          </div>
+
+          <div data-code-panel="ros2" class="hidden">
+            <pre class="code-pre"><code><span class="tok-cm"># Optional ROS2 companion bridge — Wavestack reflex runs underneath</span>
+Node(
+    package=<span class="tok-str">'wavestack_bridge'</span>,
+    executable=<span class="tok-str">'ws_mavlink_node'</span>,
+    parameters=[{
+        <span class="tok-str">'fcu_url'</span>: <span class="tok-str">'serial:///dev/ttyAMA0:921600'</span>,
+        <span class="tok-str">'reflex_rate_hz'</span>: <span class="tok-num">1000</span>,
+        <span class="tok-str">'mavlink_version'</span>: <span class="tok-num">2</span>,
+        <span class="tok-str">'override_topic'</span>: <span class="tok-str">'/fmu/in/trajectory_setpoint'</span>,
+    }],
+)</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================== 5. FUTURE PROBLEMS WE TARGET (5 PILLARS) ======================== -->
+    <section id="pillars" class="py-16 sm:py-20 bg-[#EAECEF]/60 border-y border-[#E5E7EB]">
+      <div class="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8">
+
+        <div class="mb-10 reveal">
+          <span class="section-kicker mb-3.5">
+            <span class="h-1.5 w-1.5 rounded-full bg-[#5BC018]"></span>
+            Future Problems We Target
+          </span>
+          <h2 class="font-display text-3xl sm:text-4xl lg:text-[2.65rem] font-semibold tracking-tight leading-[1.08] text-[#0F171A]">
+            5 bottlenecks <span class="font-light text-[#6B7280]">stopping tiny autonomous drones.</span>
+          </h2>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+
+          <!-- 1. Drone Size -->
+          <article class="bento-card p-5 sm:p-6 flex flex-col gap-4 reveal reveal-delay-1">
+            <div class="bento-icon-box">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"></path>
+              </svg>
+            </div>
+            <div>
+              <h3 class="font-display font-semibold text-lg text-[#0F171A] mb-2">Drone Size</h3>
+              <p class="text-[0.86rem] text-[#5A6572] leading-relaxed">
+                Pushing true autonomy down to <span class="hl-lime">60–100 mm</span> ultra-compact airframes.
+              </p>
+            </div>
+          </article>
+
+          <!-- 2. Power -->
+          <article class="bento-card p-5 sm:p-6 flex flex-col gap-4 reveal reveal-delay-1">
+            <div class="bento-icon-box">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path>
+              </svg>
+            </div>
+            <div>
+              <h3 class="font-display font-semibold text-lg text-[#0F171A] mb-2">Power</h3>
+              <p class="text-[0.86rem] text-[#5A6572] leading-relaxed">
+                Cutting compute draw to <span class="hl-lime">&lt;1.5W</span> milliwatt-level to maximize real flight time.
+              </p>
+            </div>
+          </article>
+
+          <!-- 3. Cost -->
+          <article class="bento-card p-5 sm:p-6 flex flex-col gap-4 reveal reveal-delay-2">
+            <div class="bento-icon-box">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+              </svg>
+            </div>
+            <div>
+              <h3 class="font-display font-semibold text-lg text-[#0F171A] mb-2">Cost</h3>
+              <p class="text-[0.86rem] text-[#5A6572] leading-relaxed">
+                Autonomous flight at a <span class="hl-lime">fraction of cost</span> versus GPU companion stacks.
+              </p>
+            </div>
+          </article>
+
+          <!-- 4. Weight -->
+          <article class="bento-card p-5 sm:p-6 flex flex-col gap-4 reveal reveal-delay-2">
+            <div class="bento-icon-box">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z"></path>
+                <path d="M16 8L2 22M17.5 15H9"></path>
+              </svg>
+            </div>
+            <div>
+              <h3 class="font-display font-semibold text-lg text-[#0F171A] mb-2">Weight</h3>
+              <p class="text-[0.86rem] text-[#5A6572] leading-relaxed">
+                No heatsinks, fans, or heavy boards—saving <span class="hl-lime">~200g+</span> of dead payload.
+              </p>
+            </div>
+          </article>
+
+          <!-- 5. Smartness Without Heavy AI -->
+          <article class="bento-card p-5 sm:p-6 flex flex-col gap-4 border-[#C4F15B] ring-1 ring-[#C4F15B]/50 sm:col-span-2 lg:col-span-1 reveal reveal-delay-3">
+            <div class="bento-icon-box bg-[#C4F15B] text-[#0F171A]">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M2 12c2-4 4-4 6 0s4 4 6 0 4-4 6 0"></path>
+                <circle cx="12" cy="12" r="9"></circle>
+              </svg>
+            </div>
+            <div>
+              <h3 class="font-display font-semibold text-lg text-[#0F171A] mb-2">Smartness</h3>
+              <p class="text-[0.86rem] text-[#5A6572] leading-relaxed">
+                <strong class="text-[#0F171A]">Wave-interference &amp; hyperdimensional</strong> spatial reasoning—no massive neural nets or cloud needed.
+              </p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================== 6. WAVESTACK FUTURE ROADMAP ======================== -->
+    <section id="roadmap" class="py-16 sm:py-20">
+      <div class="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8">
+
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-5 mb-12 reveal">
+          <div>
+            <span class="section-kicker mb-3.5">
+              <span class="h-1.5 w-1.5 rounded-full bg-[#5BC018]"></span>
+              Wavestack Future Roadmap
+            </span>
+            <h2 class="font-display text-3xl sm:text-4xl lg:text-[2.65rem] font-semibold tracking-tight leading-[1.08] text-[#0F171A]">
+              From verified code <span class="font-light text-[#6B7280]">to palm-sized flight.</span>
+            </h2>
+          </div>
+          <span class="hl-dark self-start lg:self-auto">3 Clear Execution Phases</span>
+        </div>
+
+        <div class="roadmap-track grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+          <!-- Phase 1 -->
+          <div class="relative z-10 flex flex-col gap-5 reveal reveal-delay-1">
+            <div class="flex items-center gap-3">
+              <span class="h-12 w-12 rounded-full bg-[#0F171A] text-[#C4F15B] font-mono text-sm font-bold flex items-center justify-center ring-4 ring-[#F3F4F6] shadow-md shrink-0">
+                01
+              </span>
+              <span class="hl-lime">CURRENT FOCUS</span>
+            </div>
+            <div class="bento-card p-6 sm:p-7 border-[#C4F15B] ring-1 ring-[#C4F15B]/45 flex-1">
+              <h3 class="font-display text-xl font-semibold text-[#0F171A] mb-2.5">
+                Hardware &amp; Real-World Testing
+              </h3>
+              <p class="text-[0.92rem] text-[#5A6572] leading-relaxed">
+                Physical micro-UAV flight validation with <strong class="text-[#0F171A]">ToF / LiDAR sensors</strong>, wind-tunnel and outdoor gust tests, and strict <span class="hl-lime">HIL-to-field</span> parity verification.
+              </p>
+            </div>
+          </div>
+
+          <!-- Phase 2 -->
+          <div class="relative z-10 flex flex-col gap-5 reveal reveal-delay-2">
+            <div class="flex items-center gap-3">
+              <span class="h-12 w-12 rounded-full bg-[#0F171A] text-white font-mono text-sm font-bold flex items-center justify-center ring-4 ring-[#F3F4F6] shadow-md shrink-0">
+                02
+              </span>
+              <span class="font-mono text-xs font-bold uppercase tracking-wider text-[#5A6572]">PILOTS &amp; DEALS</span>
+            </div>
+            <div class="bento-card p-6 sm:p-7 flex-1">
+              <h3 class="font-display text-xl font-semibold text-[#0F171A] mb-2.5">
+                Industry, Gov &amp; Defense Deals
+              </h3>
+              <p class="text-[0.92rem] text-[#5A6572] leading-relaxed">
+                Pilot licensing with <strong class="text-[#0F171A]">drone &amp; autonomy companies, government innovation bodies, and the Indian Army / defense organizations</strong> for GPS-denied tactical autonomy.
+              </p>
+            </div>
+          </div>
+
+          <!-- Phase 3 -->
+          <div class="relative z-10 flex flex-col gap-5 reveal reveal-delay-3">
+            <div class="flex items-center gap-3">
+              <span class="h-12 w-12 rounded-full bg-[#0F171A] text-white font-mono text-sm font-bold flex items-center justify-center ring-4 ring-[#F3F4F6] shadow-md shrink-0">
+                03
+              </span>
+              <span class="font-mono text-xs font-bold uppercase tracking-wider text-[#5A6572]">FLAGSHIP HARDWARE</span>
+            </div>
+            <div class="bento-card p-6 sm:p-7 flex-1">
+              <h3 class="font-display text-xl font-semibold text-[#0F171A] mb-2.5">
+                Proprietary Micro-Drone
+              </h3>
+              <p class="text-[0.92rem] text-[#5A6572] leading-relaxed">
+                Designing and manufacturing our own ultra-small, palm-sized <span class="hl-dark">60–100 mm</span> autonomous micro-UAV powered natively by Wavestack.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================== 6B. BUILT BY (FOUNDER) & TECHNICAL FAQ ======================== -->
+    <section id="team" class="py-14 sm:py-16 bg-[#EAECEF]/55 border-y border-[#E5E7EB]">
+      <div class="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+        <!-- Built By / Founder Credibility Card -->
+        <div class="lg:col-span-5 reveal">
+          <span class="section-kicker mb-3.5">
+            <span class="h-1.5 w-1.5 rounded-full bg-[#5BC018]"></span>
+            Built By
+          </span>
+          <div class="bento-card p-6 sm:p-7 space-y-4">
+            <div class="flex items-center gap-4">
+              <div class="h-14 w-14 rounded-2xl bg-[#0F171A] text-[#C4F15B] font-display font-bold text-xl flex items-center justify-center shrink-0">
+                JP
+              </div>
+              <div>
+                <h3 class="font-display text-xl font-semibold text-[#0F171A]">Jaydeep Prajapati</h3>
+                <p class="text-xs font-mono text-[#3E8E0B] font-semibold">Founder · jay-123-oss · India</p>
+              </div>
+            </div>
+            <p class="text-sm text-[#5A6572] leading-relaxed">
+              Building deterministic <code class="font-mono text-xs text-[#0F171A]">#![no_std]</code> Rust control systems for resource-constrained micro-UAVs and hard real-time edge robotics. Focused on honest benchmarks, low-SWaP autonomy, and real field validation.
+            </p>
+            <div class="flex flex-wrap gap-2 pt-1">
+              <a
+                href="https://github.com/jay-123-oss"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-1.5 rounded-full bg-[#0F171A] text-white px-4 py-2 text-xs font-semibold hover:bg-[#5BC018] hover:text-[#0F171A] transition-colors"
+              >
+                GitHub ↗
+              </a>
+              <a
+                href="mailto:jaydeepprajapati30941@gmail.com"
+                class="inline-flex items-center gap-1.5 rounded-full bg-[#F3F4F6] border border-[#E5E7EB] text-[#0F171A] px-4 py-2 text-xs font-semibold hover:border-[#0F171A] transition-colors"
+              >
+                Email Founder
+              </a>
+            </div>
+            <p class="text-[0.72rem] font-mono text-[#6B7280] border-t border-[#ECEFF2] pt-3">
+              Open to pilots, hardware labs, incubators &amp; defense innovation partners.
+            </p>
+          </div>
+        </div>
+
+        <!-- Technical FAQ Accordion -->
+        <div id="faq" class="lg:col-span-7 scroll-mt-10 reveal reveal-delay-1">
+          <span class="section-kicker mb-3.5">
+            <span class="h-1.5 w-1.5 rounded-full bg-[#5BC018]"></span>
+            Technical FAQ
+          </span>
+          <h2 class="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-[#0F171A] mb-5">
+            Honest answers <span class="font-light text-[#6B7280]">before you ask.</span>
+          </h2>
+
+          <div class="space-y-3">
+            <div class="faq-item is-open">
+              <button type="button" aria-expanded="true" class="faq-trigger w-full px-5 py-4 flex items-center justify-between gap-4 text-left">
+                <span class="font-display font-semibold text-[0.98rem] text-[#0F171A]">Why not just run a tiny neural net or optical flow model?</span>
+                <span class="faq-icon h-7 w-7 rounded-full bg-[#F3F4F6] text-[#0F171A] flex items-center justify-center text-lg font-light shrink-0">+</span>
+              </button>
+              <div class="faq-body">
+                <div>
+                  <p class="px-5 pb-4 text-sm text-[#5A6572] leading-relaxed">
+                    Even quantized vision networks require 10–40 ms per frame, dynamic memory, and camera bandwidth—making them unsafe as the lowest-level collision reflex on tiny <span class="hl-lime">60–100 mm</span> UAVs or fast gusts. Wavestack uses deterministic wave-based math at <span class="hl-dark">~0.807 µs</span> with zero heap.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div class="faq-item">
+              <button type="button" aria-expanded="false" class="faq-trigger w-full px-5 py-4 flex items-center justify-between gap-4 text-left">
+                <span class="font-display font-semibold text-[0.98rem] text-[#0F171A]">Does Wavestack run without QNX on STM32 or ESP32?</span>
+                <span class="faq-icon h-7 w-7 rounded-full bg-[#F3F4F6] text-[#0F171A] flex items-center justify-center text-lg font-light shrink-0">+</span>
+              </button>
+              <div class="faq-body">
+                <div>
+                  <p class="px-5 pb-4 text-sm text-[#5A6572] leading-relaxed">
+                    Yes. Because <code class="font-mono text-xs text-[#0F171A]">Wave-Core</code> is <span class="hl-dark">#![no_std]</span> pure Rust with a static C-ABI (<code class="font-mono text-xs text-[#0F171A]">wave_core.h</code>), it has zero OS dependency—targeting bare-metal ARM Cortex-M7, ESP32-S3, FreeRTOS, PX4, ArduPilot, and QNX 8.0 alike.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div class="faq-item">
+              <button type="button" aria-expanded="false" class="faq-trigger w-full px-5 py-4 flex items-center justify-between gap-4 text-left">
+                <span class="font-display font-semibold text-[0.98rem] text-[#0F171A]">What minimum sensors are required?</span>
+                <span class="faq-icon h-7 w-7 rounded-full bg-[#F3F4F6] text-[#0F171A] flex items-center justify-center text-lg font-light shrink-0">+</span>
+              </button>
+              <div class="faq-body">
+                <div>
+                  <p class="px-5 pb-4 text-sm text-[#5A6572] leading-relaxed">
+                    A standard flight-controller IMU (gyro + accel) plus lightweight multi-zone Time-of-Flight (ToF) or compact solid-state LiDAR feeding the 48-beam spherical encoder. No stereo RGB camera rig or GPU carrier board is required.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div class="faq-item">
+              <button type="button" aria-expanded="false" class="faq-trigger w-full px-5 py-4 flex items-center justify-between gap-4 text-left">
+                <span class="font-display font-semibold text-[0.98rem] text-[#0F171A]">Can it coexist with YOLO or Jetson Vision AI?</span>
+                <span class="faq-icon h-7 w-7 rounded-full bg-[#F3F4F6] text-[#0F171A] flex items-center justify-center text-lg font-light shrink-0">+</span>
+              </button>
+              <div class="faq-body">
+                <div>
+                  <p class="px-5 pb-4 text-sm text-[#5A6572] leading-relaxed">
+                    100%. In hybrid drones, your Vision AI handles semantic perception (people, objects, path goals) at 20–50 Hz while Wavestack runs underneath as an additive <span class="hl-lime">1000 Hz safety clamp</span> that catches sudden obstacles or wind shear immediately.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div class="faq-item">
+              <button type="button" aria-expanded="false" class="faq-trigger w-full px-5 py-4 flex items-center justify-between gap-4 text-left">
+                <span class="font-display font-semibold text-[0.98rem] text-[#0F171A]">How is the SDK licensed for pilots and companies?</span>
+                <span class="faq-icon h-7 w-7 rounded-full bg-[#F3F4F6] text-[#0F171A] flex items-center justify-center text-lg font-light shrink-0">+</span>
+              </button>
+              <div class="faq-body">
+                <div>
+                  <p class="px-5 pb-4 text-sm text-[#5A6572] leading-relaxed">
+                    Public demo artifacts and evaluation headers are available via early-access request. Production <code class="font-mono text-xs text-[#0F171A]">Wave-Core</code> binaries, QNX 8.0/HIL integration kits, and custom tuning are offered under pilot and commercial licensing agreements.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================== 7. DARK CHARCOAL CTA & CONTACT ======================== -->
+    <section id="sdk" class="pt-4 pb-10 sm:pb-14">
+      <div class="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8">
+
+        <div class="rounded-[28px] bg-[#0F171A] text-white p-8 sm:p-12 lg:p-14 relative overflow-hidden reveal">
+          <div class="absolute -left-24 -bottom-24 w-80 h-80 rounded-full bg-[#5BC018]/18 blur-3xl pointer-events-none" aria-hidden="true"></div>
+          <div class="absolute right-10 -top-24 w-72 h-72 rounded-full bg-[#C4F15B]/12 blur-3xl pointer-events-none" aria-hidden="true"></div>
+
+          <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+
+            <div class="lg:col-span-6 space-y-6">
+              <span class="hl-lime px-3.5 py-1.5 text-[0.72rem]">PILOT SDK · C-ABI &amp; QNX 8.0</span>
+
+              <h2 class="font-display text-3xl sm:text-4xl lg:text-[3rem] font-semibold tracking-tight leading-[1.05]">
+                Ready to fly<br />
+                <span class="text-[#C4F15B]">deterministic?</span>
+              </h2>
+
+              <p class="text-[#A8B2BC] text-[0.95rem] leading-relaxed max-w-[440px]">
+                Request early access to <strong class="text-white">Wave-Core</strong> (<code class="font-mono text-[#C4F15B] text-xs">#![no_std]</code> Rust + <code class="font-mono text-[#C4F15B] text-xs">wave_core.h</code>), QNX 8.0 benchmarks, and pilot integration support.
+              </p>
+
+              <div class="flex flex-wrap gap-3 pt-1">
+                <a
+                  href="https://github.com/jay-123-oss"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex items-center gap-2 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 px-4 py-2.5 text-sm font-medium text-white transition-colors"
+                >
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M12 2C6.48 2 2 6.58 2 12.23c0 4.52 2.87 8.35 6.84 9.7.5.1.68-.22.68-.49 0-.24-.01-.88-.01-1.72-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.49-1.11-1.49-.91-.64.07-.63.07-.63 1 .07 1.53 1.05 1.53 1.05.9 1.56 2.35 1.11 2.92.85.09-.66.35-1.11.63-1.37-2.22-.26-4.55-1.14-4.55-5.07 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.71 0 0 .84-.27 2.75 1.05a9.35 9.35 0 0 1 5 0c1.91-1.32 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.94-2.34 4.8-4.57 5.06.36.32.68.94.68 1.9 0 1.37-.01 2.48-.01 2.82 0 .27.18.6.69.49A10.22 10.22 0 0 0 22 12.23C22 6.58 17.52 2 12 2z"></path>
+                  </svg>
+                  GitHub · jay-123-oss
+                </a>
+
+                <a
+                  href="https://www.youtube.com/watch?v=2bQYYuYMOuo&t=11s"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex items-center gap-2 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 px-4 py-2.5 text-sm font-medium text-white transition-colors"
+                >
+                  <svg class="w-4 h-4 text-[#C4F15B]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31.3 31.3 0 0 0 0 12a31.3 31.3 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31.3 31.3 0 0 0 24 12a31.3 31.3 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"></path>
+                  </svg>
+                  QNX 8.0 Flight Demo
+                </a>
+
+                <a
+                  href="mailto:jaydeepprajapati30941@gmail.com"
+                  class="inline-flex items-center gap-2 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 px-4 py-2.5 text-sm font-medium text-white transition-colors"
+                >
+                  <svg class="w-4 h-4 text-[#C4F15B]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+                    <path d="M2 7l10 6 10-6"></path>
+                  </svg>
+                  jaydeepprajapati30941@gmail.com
+                </a>
+              </div>
+            </div>
+
+            <div class="lg:col-span-6">
+              <form
+                id="pilot-sdk-form"
+                class="rounded-3xl bg-white/[0.06] border border-white/12 p-6 sm:p-7 space-y-4 backdrop-blur-sm"
+              >
+                <div class="flex items-center justify-between gap-2 mb-1">
+                  <span class="font-display font-semibold text-lg text-white">Request SDK / Pilot</span>
+                  <span class="font-mono text-[0.68rem] text-[#C4F15B]">Early Access</span>
+                </div>
+
+                <div>
+                  <label for="sdk-name" class="block text-xs font-medium text-[#CBD5E1] mb-1.5">Full Name</label>
+                  <input
+                    id="sdk-name"
+                    type="text"
+                    required
+                    placeholder="e.g. Aarav Kulkarni"
+                    class="w-full rounded-xl bg-[#1A2026] border border-white/12 px-4 py-3 text-sm text-white placeholder-[#6B7280] focus:border-[#C4F15B] focus:outline-none transition-colors"
+                  />
+                </div>
+
+                <div>
+                  <label for="sdk-email" class="block text-xs font-medium text-[#CBD5E1] mb-1.5">Work / Lab Email</label>
+                  <input
+                    id="sdk-email"
+                    type="email"
+                    required
+                    placeholder="you@robotics-lab.io"
+                    class="w-full rounded-xl bg-[#1A2026] border border-white/12 px-4 py-3 text-sm text-white placeholder-[#6B7280] focus:border-[#C4F15B] focus:outline-none transition-colors"
+                  />
+                </div>
+
+                <div>
+                  <label for="sdk-drone-type" class="block text-xs font-medium text-[#CBD5E1] mb-1.5">Drone Platform Type</label>
+                  <select
+                    id="sdk-drone-type"
+                    class="w-full rounded-xl bg-[#1A2026] border border-white/12 px-4 py-3 text-sm text-white focus:border-[#C4F15B] focus:outline-none transition-colors"
+                  >
+                    <option value="Micro 60–100 mm">Micro 60–100 mm (Standalone Reflex)</option>
+                    <option value="Enterprise Hybrid">Enterprise Hybrid (AI + Reflex Spinal Cord)</option>
+                    <option value="Defense &amp; Gov">Defense &amp; Gov (GPS-Denied / Tactical)</option>
+                  </select>
+                </div>
+
+                <button
+                  id="pilot-sdk-submit"
+                  type="submit"
+                  class="w-full rounded-full bg-[#C4F15B] hover:bg-[#D2F679] text-[#0F171A] font-bold text-sm py-3.5 px-6 transition-all duration-200 cursor-pointer flex items-center justify-center gap-2 shadow-lg shadow-[#5BC018]/15"
+                >
+                  Request SDK / Pilot
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M5 12h14M13 5l7 7-7 7"></path>
+                  </svg>
+                </button>
+
+                <div
+                  id="pilot-sdk-success"
+                  class="hidden rounded-2xl bg-[#C4F15B]/15 border border-[#C4F15B]/45 px-4 py-3"
+                  role="status"
+                >
+                  <p id="sdk-success-msg" class="text-xs text-[#E8FAD0] leading-relaxed"></p>
+                </div>
+
+                <p class="text-[0.7rem] text-[#8B949E] text-center">
+                  Only used to reply to your SDK inquiry. See our
+                  <a href="./privacy.html" class="underline hover:text-[#C4F15B]">Privacy Policy</a>.
+                </p>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ======================== FOOTER (WITH EXTRA BOTTOM PADDING FOR FIXED NAV) ======================== -->
+  <footer class="border-t border-[#E5E7EB] bg-[#F3F4F6] pt-8 pb-8 lg:pb-28">
+    <div class="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-5">
+      <a href="#engine" class="flex items-center" aria-label="Back to top">
+        <img
+          src="./assets/wavestack-logo.png"
+          alt="Wavestack"
+          class="h-7 w-auto object-contain"
+        />
+      </a>
+
+      <div class="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs font-medium text-[#5A6572]">
+        <a href="#engine" class="hover:text-[#0F171A] transition-colors">Engine</a>
+        <a href="#use-cases" class="hover:text-[#0F171A] transition-colors">Use Cases</a>
+        <a href="#compare" class="hover:text-[#0F171A] transition-colors">Compare</a>
+        <a href="#roadmap" class="hover:text-[#0F171A] transition-colors">Roadmap</a>
+        <a href="#status" class="hover:text-[#0F171A] transition-colors">Status</a>
+        <a href="https://github.com/jay-123-oss" target="_blank" rel="noopener noreferrer" class="hover:text-[#0F171A] transition-colors">GitHub</a>
+        <a href="https://www.youtube.com/watch?v=2bQYYuYMOuo&t=11s" target="_blank" rel="noopener noreferrer" class="hover:text-[#0F171A] transition-colors">YouTube</a>
+        <a href="./privacy.html" class="hover:text-[#0F171A] transition-colors">Privacy</a>
+      </div>
+
+      <p class="text-xs text-[#5A6572] font-mono">
+        © 2026 Wavestack · <span class="text-[#3E8E0B] font-semibold">#![no_std]</span>
+      </p>
+    </div>
+  </footer>
+
+  <script src="./app.js"></script>
+</body>
+</html>
