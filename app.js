@@ -66,13 +66,12 @@
     { label: 'Defense & Tactical Micro-UAVs', meta: 'Use Cases', target: '#use-cases' },
     { label: 'Standard AI vs Wavestack Table', meta: 'Compare', target: '#compare' },
     { label: 'QNX 8.0 Flight Demo Video', meta: 'YouTube Demo', target: '#status' },
-    { label: 'Testbed & Benchmark Methodology', meta: 'Status · 0 B / 0.807 µs', target: '#status' },
-    { label: 'Testing Suite (131+ Tests)', meta: 'Testing · PX4 Replay & Watchdog', target: '#testing' },
-    { label: 'PX4 .ulg Replay Run 1–3 (14,997 ticks)', meta: 'Testing · p50 2.80 µs', target: '#testing', testTab: 'replay' },
-    { label: 'watchdog_tests.rs (8/8 PASS)', meta: 'Testing · Narrow Obstacle', target: '#testing', testTab: 'replay' },
-    { label: 'Integration Tests (22 files · 105 tests)', meta: 'Testing · tests/*.rs', target: '#testing', testTab: 'integration' },
-    { label: 'Unit Tests, C Smoke & Python Scripts', meta: 'Testing · src/ & benches', target: '#testing', testTab: 'unit' },
-    { label: 'Saved Repo Reports (10 files)', meta: 'Testing · BENCHMARK_REPORT.md', target: '#testing', testTab: 'reports' },
+    { label: 'Testing & Verification Hub', meta: 'All 5 Reports', target: '/testing' },
+    { label: 'QNX 8.0 RTOS Verification', meta: '0 B Heap · 0.807 µs', target: '/testing/qnx-rtos' },
+    { label: 'PX4 SITL + Gazebo ENV 4', meta: 'Live Closed-Loop · 0 col', target: '/testing/px4-gazebo-env4' },
+    { label: 'Noise & Dropout Stress Tests', meta: '10% Noise + Spikes · PASS', target: '/testing/stress-noise-dropout' },
+    { label: 'Speed Sweep (1–20 m/s)', meta: '3–5 m/s Safe · 25 m LiDAR', target: '/testing/speed-sweep' },
+    { label: 'Bare-Metal #![no_std] & C99 ABI', meta: '38.25 KB RAM · 999.9 Hz', target: '/testing/embedded-abi' },
     { label: 'Architecture & wave_core.h C-ABI', meta: 'Docs · Rust #![no_std]', target: '#architecture', tab: 'c-abi' },
     { label: 'wave_config.toml', meta: 'Docs · Runtime Config', target: '#architecture', tab: 'config' },
     { label: 'ROS2 / MAVLink Launch', meta: 'Docs · Bridge', target: '#architecture', tab: 'ros2' },
@@ -88,6 +87,10 @@
   const searchResults = document.getElementById('nav-search-results');
 
   function jumpToItem(target, tabName, testTabName) {
+    if (target && target.startsWith('/')) {
+      window.location.href = target;
+      return;
+    }
     if (tabName) activateCodeTab(tabName);
     if (testTabName) activateTestTab(testTabName);
     const el = document.querySelector(target);
