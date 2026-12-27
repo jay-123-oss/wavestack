@@ -13,6 +13,54 @@
       .replace(/"/g, '&quot;');
   }
 
+  function mediaFigure(src, title, caption, badge) {
+    return `
+      <figure class="bento-card p-3.5 sm:p-4 flex flex-col gap-3 group">
+        <div class="relative rounded-2xl overflow-hidden border border-[#E5E7EB] bg-[#F8F9FA] cursor-zoom-in" data-lightbox="${esc(src)}" data-lightbox-caption="${esc(title + (caption ? ' — ' + caption : ''))}">
+          <img src="${esc(src)}" alt="${esc(title)}" loading="lazy" class="w-full h-auto block transition-transform duration-300 group-hover:scale-[1.02]" />
+          ${badge ? `<span class="absolute top-2.5 left-2.5 rounded-full bg-[#0F171A]/85 backdrop-blur-sm text-[#C4F15B] font-mono text-[0.64rem] font-bold px-2.5 py-0.5">${esc(badge)}</span>` : ''}
+          <span class="absolute bottom-2.5 right-2.5 rounded-full bg-white/90 border border-[#E5E7EB] text-[#0F171A] font-mono text-[0.64rem] font-semibold px-2 py-0.5 opacity-90 group-hover:bg-[#C4F15B] transition-colors">Zoom ⤢</span>
+        </div>
+        <figcaption class="px-1">
+          <div class="font-display font-semibold text-sm text-[#0F171A]">${esc(title)}</div>
+          ${caption ? `<p class="text-[0.74rem] text-[#5A6572] mt-0.5 leading-relaxed">${esc(caption)}</p>` : ''}
+        </figcaption>
+      </figure>`;
+  }
+
+  function wireLightbox() {
+    let modal = document.getElementById('ws-lightbox');
+    if (!modal) {
+      modal = document.createElement('div');
+      modal.id = 'ws-lightbox';
+      modal.className = 'hidden fixed inset-0 z-[100] bg-[#0F171A]/90 backdrop-blur-sm p-4 sm:p-8 flex flex-col items-center justify-center gap-3';
+      modal.innerHTML = `
+        <button id="ws-lightbox-close" type="button" aria-label="Close image preview" class="absolute top-4 right-4 h-10 w-10 rounded-full bg-white text-[#0F171A] font-bold text-lg hover:bg-[#C4F15B] transition-colors cursor-pointer">×</button>
+        <img id="ws-lightbox-img" src="" alt="" class="max-h-[82vh] max-w-[94vw] rounded-2xl border border-white/15 bg-white object-contain shadow-2xl" />
+        <p id="ws-lightbox-cap" class="text-xs sm:text-sm font-mono text-[#E5E7EB] text-center max-w-[780px]"></p>`;
+      document.body.appendChild(modal);
+      const close = () => modal.classList.add('hidden');
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal || e.target.id === 'ws-lightbox-close') close();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') close();
+      });
+    }
+
+    document.querySelectorAll('[data-lightbox]').forEach((el) => {
+      if (el.dataset.lbBound) return;
+      el.dataset.lbBound = '1';
+      el.addEventListener('click', () => {
+        const img = document.getElementById('ws-lightbox-img');
+        const cap = document.getElementById('ws-lightbox-cap');
+        if (img) img.src = el.getAttribute('data-lightbox');
+        if (cap) cap.textContent = el.getAttribute('data-lightbox-caption') || '';
+        modal.classList.remove('hidden');
+      });
+    });
+  }
+
   function statusBadge(label, tone) {
     if (tone === 'pass') {
       return `<span class="inline-flex items-center gap-1 rounded-full bg-[#C4F15B] text-[#0F171A] font-mono text-[0.68rem] font-bold px-2.5 py-1 whitespace-nowrap">${esc(label)}</span>`;
@@ -231,6 +279,22 @@
             ${TESTS.map(renderTestCard).join('')}
           </div>
 
+          <!-- Real Visual Evidence Gallery -->
+          <div class="mb-12">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <div>
+                <h2 class="font-display text-xl sm:text-2xl font-semibold text-[#0F171A]">3D Digital Twin &amp; Telemetry Snapshots</h2>
+                <p class="text-xs text-[#5A6572] mt-0.5">Actual multi-view renders &amp; telemetry captures from the Robotics repository. Click any frame to zoom.</p>
+              </div>
+              <span class="hl-lime px-3 py-1">REAL ARTIFACTS</span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              ${mediaFigure('/assets/testing/sim_blast_wall.jpg', 'Scenario 1: Concrete Blast Wall (8.0 m/s)', 'C-ABI override (+4.5 m/s climb vault) · 2.84 µs cycle', 'BLAST WALL')}
+              ${mediaFigure('/assets/testing/sim_thin_wire.jpg', 'Scenario 2: 2 cm High-Voltage Wire Snag', '45° bank lateral slalom S-curve · 2.87 µs cycle', 'WIRE SLALOM')}
+              ${mediaFigure('/assets/testing/sim_vortex_clamp.jpg', 'Scenario 3: Downdraft Vortex & Altitude Clamp', '1.85 m AGL floor margin · 2.85 µs cycle', 'ALTITUDE CLAMP')}
+            </div>
+          </div>
+
           <!-- Compact Repo Artifacts Archive Strip -->
           <div class="bento-card p-6 sm:p-7">
             <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
@@ -316,6 +380,11 @@
           <div class="video-frame">
             <iframe src="${esc(t.youtubeEmbed)}" title="Wavestack QNX 8.0 Flight Demo" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
           </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          ${mediaFigure('/assets/testing/px4_vs_wavestack.png', 'PX4 Flight Log Replay vs. Wave-Core (48-Beam)', 'Top: 2.5 m trigger windows · Mid: vx/vz reflex commands · Bottom: log latency histogram (p50 = 2.80 µs, p99 = 5.80 µs)', 'REAL PLOT')}
+          ${mediaFigure('/assets/testing/latency_cdf.png', 'Control-Loop Latency CDF (Log Scale)', 'Wave-Stack (med 123.0 µs full loop) vs. Reactive (189.9 µs) vs. Conventional (561.9 µs) across identical replay runs', 'CDF BENCHMARK')}
         </div>
 
         <div class="bento-card overflow-hidden">
@@ -407,26 +476,28 @@
           </div>
         </div>
 
-        <!-- Split-Screen OBS Demo Placeholder -->
-        <div class="bento-card p-6 sm:p-7 border-dashed border-2 border-[#CBD5E1] bg-[#FAFBFC]">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div class="flex items-start gap-4">
-              <div class="h-12 w-12 rounded-2xl bg-[#0F171A] text-[#C4F15B] flex items-center justify-center shrink-0">
-                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"></path></svg>
-              </div>
-              <div>
-                <div class="flex items-center gap-2 mb-1">
-                  <span class="font-mono text-[0.68rem] font-bold uppercase tracking-wider text-[#5A6572]">Video Slot</span>
-                  <span class="rounded-full bg-[#FEF3C7] text-[#92400E] font-mono text-[0.64rem] font-bold px-2 py-0.5">PENDING UPLOAD</span>
-                </div>
-                <h3 class="font-display text-lg font-semibold text-[#0F171A]">60-Second Split-Screen OBS Flight Capture (ENV 4)</h3>
-                <p class="text-xs text-[#5A6572] mt-1">Reserved for side-by-side Gazebo Harmonic 3D view + live terminal telemetry of <code class="font-mono">env4_auto_3mps_clean</code>.</p>
-              </div>
+        <!-- Real Embedded HIL Demo Video + 3D Digital Twin Stills -->
+        <div class="bento-card p-5 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div class="flex items-center gap-2.5 flex-wrap">
+              <span class="hl-lime">HIL VIDEO CLIP</span>
+              <h2 class="font-display text-lg font-semibold text-[#0F171A]">3D HIL Replay Demo (<code class="font-mono text-sm">hil_investor_grade_demo.mp4</code>)</h2>
             </div>
-            <a href="/testing/qnx-rtos" class="inline-flex items-center rounded-full bg-white border border-[#E5E7EB] px-4 py-2 text-xs font-semibold text-[#0F171A] hover:border-[#5BC018] shrink-0">
-              Watch QNX Demo →
-            </a>
+            <span class="rounded-full bg-[#FEF3C7] text-[#92400E] font-mono text-[0.66rem] font-bold px-2.5 py-0.5">ENV 4 60s OBS CAPTURE PENDING</span>
           </div>
+          <div class="rounded-2xl overflow-hidden border border-[#E5E7EB] bg-[#0F171A]">
+            <video controls preload="metadata" poster="/assets/testing/sim_blast_wall.jpg" class="w-full h-auto block max-h-[540px]">
+              <source src="/assets/testing/hil_demo.mp4" type="video/mp4" />
+              Your browser does not support HTML5 video.
+            </video>
+          </div>
+          <p class="text-xs text-[#5A6572] mt-2.5">Real 2.84 MB MP4 recording from <code class="font-mono">recordings/hil_investor_grade_demo.mp4</code>. Side-by-side 60-second Gazebo Harmonic ENV 4 OBS capture will be added here once recorded.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          ${mediaFigure('/assets/testing/sim_blast_wall.jpg', 'Concrete Blast Wall Ingress', 'Multi-view digital twin with pilot FPV & ortho clearance profile', 'Z2 VAULT')}
+          ${mediaFigure('/assets/testing/sim_thin_wire.jpg', 'Thin Wire & Slalom Bank', '45° banked lateral evasion vectoring around tight poles/wires', 'Z1 SLALOM')}
+          ${mediaFigure('/assets/testing/arena_trajectories_2d.png', '2D Arena Avoidance Trajectories (S1–S5)', 'Head-on wall, 8-pole slalom, 2.0 m gate, pop-up evasion & patrol', 'TRAJECTORIES')}
         </div>`;
     }
 
@@ -462,6 +533,11 @@
               </tbody>
             </table>
           </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          ${mediaFigure('/assets/testing/failure_heatmap.png', 'Failure Rate Heatmap by Obstacle Tier', 'Honest matrix: trees_sparse 0.5%, trees_medium 3.8%, trees_dense 11.1%, plus physical limits on sub-pixel wires', 'HONEST DATA')}
+          ${mediaFigure('/assets/testing/success_rate.png', 'Success Rate Under Stress (95% Wilson CI)', 'Compares conventional, reactive, and wave_stack across noise, wind gusts, IMU bias, comms loss, and CPU load', 'STRESS CI')}
         </div>
 
         <div class="accent-callout p-6">
@@ -560,6 +636,11 @@
               </tbody>
             </table>
           </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          ${mediaFigure('/assets/testing/speed_sweep_curve.png', 'Scenario S6: Open-Forest Speed Sweep (1–5 m/s)', '100% success across 15 seeded runs (3 seeds × 5 speeds) with 0.708–5.015 m min clearance', 'S6 SWEEP')}
+          ${mediaFigure('/assets/testing/arena_trajectories_2d.png', '40 m × 40 m Multi-Scenario Flight Paths', 'Clean obstacle deflection paths across S1–S5 at 3.0–3.6 m/s cruise speeds', 'PATH GEOMETRY')}
         </div>`;
     }
 
@@ -640,6 +721,11 @@
               )
               .join('\n')}</code></pre>
           </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          ${mediaFigure('/assets/testing/sim_vortex_clamp.jpg', 'C-ABI Live Telemetry — Downdraft Clamp (2.85 µs)', 'Zero-heap wave_core.h arbiter holding 1.85 m AGL floor margin in digital twin', 'C-ABI PROOF')}
+          ${mediaFigure('/assets/testing/px4_vs_wavestack.png', '48-Beam Step Latency Histogram (Zero Heap)', 'p50 = 2.80 µs · p95 = 5.10 µs · p99 = 5.80 µs inside 1000 µs (1 kHz) budget', 'LATENCY AUDIT')}
         </div>`;
     }
     return '';
@@ -753,5 +839,6 @@
     if (hubRoot) renderTestingHub(hubRoot);
     const detailRoot = document.getElementById('test-detail-root');
     if (detailRoot) renderTestDetail(detailRoot, detailRoot.getAttribute('data-slug'));
+    wireLightbox();
   });
 })();
